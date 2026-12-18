@@ -1,0 +1,2239 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PRO FIT | منصة الجيم والتدريب المتكاملة</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Cairo', 'sans-serif'],
+          },
+          colors: {
+            brandBlack: '#0A0A0A',
+            brandCard: '#121216',
+            brandSurface: '#1A1A20',
+            brandYellow: '#FFD000',
+            brandAmber: '#EAB308',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* Base RTL & Theme Styles */
+    html {
+      scroll-behavior: smooth;
+      background-color: #0A0A0A;
+      color: #F4F4F6;
+      font-family: 'Cairo', sans-serif;
+    }
+    body {
+      overflow-x: hidden;
+      background-color: #0A0A0A;
+      padding-bottom: 92px;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0A0A0A;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #27272A;
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #FFD000;
+    }
+
+    /* Sporty Yellow Glow & Splash Progress Animations */
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(255, 208, 0, 0.35); }
+      50% { box-shadow: 0 0 24px 4px rgba(255, 208, 0, 0.22); }
+    }
+    .yellow-glow {
+      animation: pulseGlow 2.4s infinite;
+    }
+
+    @keyframes splashBarFill {
+      0% { width: 0%; }
+      100% { width: 100%; }
+    }
+    @keyframes splashShimmer {
+      0% { transform: translateX(130%); }
+      100% { transform: translateX(-230%); }
+    }
+    .splash-progress-fill {
+      width: 0%;
+      animation: splashBarFill 1.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .splash-progress-shimmer {
+      animation: splashShimmer 0.9s linear infinite;
+    }
+
+    /* 2D Muscle Map Interactive Styling */
+    .muscle-part-2d {
+      cursor: pointer;
+      transition: fill 0.18s ease, stroke 0.18s ease, filter 0.18s ease;
+    }
+    .muscle-part-2d:hover {
+      filter: brightness(1.22);
+    }
+
+    /* Expandable Explanation Panel Smooth Reveal */
+    @keyframes panelFadeIn {
+      from { opacity: 0; transform: translateY(-4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .explanation-reveal {
+      animation: panelFadeIn 0.22s ease-out forwards;
+    }
+
+    /* Toast Slide Animation */
+    @keyframes toastPop {
+      0% { opacity: 0; transform: translateY(14px) scale(0.96); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .toast-pop {
+      animation: toastPop 0.25s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+  </style>
+</head>
+<body class="bg-brandBlack text-zinc-100 antialiased selection:bg-brandYellow selection:text-brandBlack">
+
+  <!-- Toast Notification Container for Automatic Achievements -->
+  <div id="achievementToastContainer" class="fixed top-20 left-4 right-4 sm:right-auto sm:w-96 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- ===================================================================== -->
+  <!-- 1. SPLASH SCREEN (#splash): BRANDING + IMAGE + PROGRESS BAR ONLY     -->
+  <!-- ===================================================================== -->
+  <div id="splash" class="fixed inset-0 z-50 flex items-center justify-center bg-brandBlack px-4 transition-opacity duration-300">
+    <div class="w-full max-w-md rounded-3xl border border-brandYellow/45 bg-gradient-to-b from-brandSurface to-brandCard p-6 text-center shadow-2xl">
+      <!-- PRO FIT Branding -->
+      <div class="flex items-center justify-center gap-2.5 mb-4">
+        <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-brandYellow text-base font-black text-brandBlack">PF</span>
+        <span class="text-2xl sm:text-3xl font-black text-white tracking-tight">
+          PRO <span class="text-brandYellow">FIT</span>
+        </span>
+      </div>
+
+      <!-- Opening Image with Fallback URLs & Barbell Emblem Fallback -->
+      <div class="relative mx-auto h-48 sm:h-52 w-full overflow-hidden rounded-2xl border border-zinc-800 bg-brandBlack mb-5">
+        <img
+          id="splashImg"
+          src="https://drive.google.com/uc?export=view&id=1ictTD4cdxvZuH3z--RaTQkTkwBFv7Rpc"
+          alt="PRO FIT"
+          referrerpolicy="no-referrer"
+          class="h-full w-full object-cover"
+        />
+        <div id="splashFallback" class="hidden flex h-full w-full flex-col items-center justify-center bg-gradient-to-b from-brandSurface to-brandBlack p-4">
+          <svg viewBox="0 0 120 120" class="w-20 h-20 mb-2" aria-hidden="true">
+            <circle cx="60" cy="60" r="52" fill="#18181B" stroke="#FFD000" stroke-width="4" />
+            <rect x="26" y="54" width="68" height="12" rx="4" fill="#FFD000" />
+            <rect x="18" y="40" width="11" height="40" rx="4" fill="#FFD000" />
+            <rect x="91" y="40" width="11" height="40" rx="4" fill="#FFD000" />
+            <text x="60" y="98" text-anchor="middle" fill="#FFFFFF" font-size="15" font-weight="900">PRO FIT</text>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Progress Bar Only (No Button, No Timer/Countdown Numbers) -->
+      <div class="relative h-2.5 w-full overflow-hidden rounded-full bg-brandBlack border border-zinc-800">
+        <div id="splashBar" class="splash-progress-fill h-full rounded-full bg-brandYellow"></div>
+        <div class="splash-progress-shimmer pointer-events-none absolute inset-y-0 w-1/3 rounded-full bg-gradient-to-r from-transparent via-white/75 to-transparent"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 2. COMPACT TOP HEADER                                                 -->
+  <!-- ===================================================================== -->
+  <header class="sticky top-0 z-30 border-b border-zinc-800/90 bg-brandBlack/95 backdrop-blur-md">
+    <div class="mx-auto flex max-w-7xl items-center justify-between gap-2 px-4 py-3 sm:px-6">
+      <a href="#exercises" data-section-jump="exercises" class="flex items-center gap-2.5 shrink-0">
+        <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-brandYellow text-sm font-black text-brandBlack">PF</span>
+        <span class="text-xl font-black text-white">PRO <span class="text-brandYellow">FIT</span></span>
+      </a>
+
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <a href="#exercises" data-section-jump="exercises" class="hidden sm:inline-flex items-center gap-1.5 rounded-xl border border-zinc-800 bg-brandCard px-3 py-2 text-xs font-bold text-zinc-200 hover:border-brandYellow hover:text-brandYellow transition">
+          <svg viewBox="0 0 24 24" class="h-3.5 w-3.5 fill-none stroke-current" stroke-width="2.2"><path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/></svg>
+          <span>التمارين</span>
+        </a>
+        <a href="#coaching" data-section-jump="coaching" class="inline-flex items-center gap-1.5 rounded-xl border border-zinc-800 bg-brandCard px-3 py-2 text-xs font-bold text-zinc-200 hover:border-brandYellow hover:text-brandYellow transition">
+          <svg viewBox="0 0 24 24" class="h-3.5 w-3.5 fill-none stroke-current" stroke-width="2.2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          <span>الكوتشنج</span>
+        </a>
+        <a href="#splits" data-section-jump="splits" class="hidden sm:inline-flex items-center gap-1.5 rounded-xl border border-zinc-800 bg-brandCard px-3 py-2 text-xs font-bold text-zinc-200 hover:border-brandYellow hover:text-brandYellow transition">
+          <svg viewBox="0 0 24 24" class="h-3.5 w-3.5 fill-none stroke-current" stroke-width="2.2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+          <span>الأنظمة</span>
+        </a>
+        <a href="https://wa.me/201271311236" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 rounded-xl bg-brandYellow px-3.5 py-2 text-xs font-black text-brandBlack hover:bg-brandAmber transition">
+          <svg viewBox="0 0 24 24" class="h-3.5 w-3.5 fill-current"><path d="M12.02 2C6.5 2 2 6.45 2 11.93c0 1.94.57 3.83 1.64 5.45L2.58 22l4.78-1.25a10.07 10.07 0 0 0 4.65 1.14h.01c5.52 0 10.01-4.45 10.01-9.93S17.54 2 12.02 2zm5.83 14.11c-.25.69-1.43 1.32-1.99 1.41-.53.08-1.19.11-1.91-.12-.44-.14-1-.32-1.72-.63-3.03-1.3-5.01-4.33-5.16-4.53-.15-.2-1.23-1.62-1.23-3.09s.77-2.19 1.05-2.49c.28-.3.6-.38.8-.38h.58c.18 0 .43.01.68.52.25.6.85 2.05.92 2.2.08.15.12.33.02.53-.1.2-.15.33-.3.51-.15.18-.32.4-.45.54-.15.15-.31.32-.13.62.18.3.78 1.28 1.68 2.08 1.16 1.02 2.14 1.35 2.44 1.5.3.15.48.12.65-.08.18-.2.75-.87.95-1.17.2-.3.4-.25.68-.15.28.1 1.75.82 2.05.97.3.15.5.22.58.35.08.12.08.73-.17 1.42z"/></svg>
+          <span>واتساب</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Compact Automatic Achievements & Progress Strip -->
+  <section aria-label="ملخص الإنجازات التلقائية" class="mx-auto max-w-7xl px-4 pt-5 sm:px-6">
+    <div id="achievementsStrip" class="rounded-3xl border border-brandYellow/30 bg-brandCard p-4 sm:p-5 shadow-lg"></div>
+  </section>
+
+  <main>
+    <!-- =================================================================== -->
+    <!-- 3. SECTION 1: EXERCISES + 2D MUSCLE MAP + 3D MOTION EXPLANATION    -->
+    <!-- =================================================================== -->
+    <section id="exercises" class="mx-auto max-w-7xl px-4 py-8 sm:px-6">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
+        <div>
+          <span class="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-brandYellow">
+            <svg viewBox="0 0 24 24" class="h-4 w-4 fill-none stroke-current" stroke-width="2.2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+            <span>خريطة عضلات 2D • محاكاة 3D • شرح تفصيلي</span>
+          </span>
+          <h1 class="mt-1 text-2xl sm:text-3xl font-black text-white">اختر العضلة من المجسم 2D أو استعرض التمارين</h1>
+        </div>
+
+        <div class="relative w-full md:w-72">
+          <label for="exerciseSearchInput" class="sr-only">ابحث عن تمرين أو عضلة</label>
+          <svg viewBox="0 0 24 24" class="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-zinc-500 fill-none stroke-current" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <input
+            id="exerciseSearchInput"
+            type="text"
+            placeholder="ابحث عن تمرين أو عضلة..."
+            class="w-full rounded-xl border border-zinc-800 bg-brandCard pr-10 pl-4 py-2.5 text-sm text-white placeholder-zinc-500 focus:border-brandYellow focus:outline-none"
+          />
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Interactive 2D Front & Back Muscle Map + Filter Pills -->
+        <div class="lg:col-span-5 rounded-3xl border border-brandYellow/35 bg-brandCard p-4 sm:p-5 shadow-xl lg:sticky lg:top-20">
+          <div class="flex items-center justify-between gap-2 pb-3 border-b border-zinc-800">
+            <div>
+              <span class="inline-flex items-center gap-1 text-[11px] font-extrabold text-brandYellow">
+                <svg viewBox="0 0 24 24" class="h-3.5 w-3.5 fill-none stroke-current" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M12 8v4l3 3"/></svg>
+                <span>مجسم العضلات 2D (أمامي وخلفي)</span>
+              </span>
+              <h2 class="text-base font-black text-white">انقر على العضلة لتحديدها وتصفية التمارين</h2>
+            </div>
+            <span id="selectedMuscleBadge" class="inline-flex items-center gap-1 rounded-lg bg-brandYellow/15 border border-brandYellow/35 px-2.5 py-1 text-xs font-extrabold text-brandYellow">
+              <svg viewBox="0 0 24 24" class="h-3.5 w-3.5 fill-none stroke-current" stroke-width="2.2"><path d="M22 3H2l8 9.46V19l4 2v-8.54L22 3z"/></svg>
+              <span>الكل</span>
+            </span>
+          </div>
+
+          <!-- Front & Back 2D SVG Figures -->
+          <div class="mt-4 grid grid-cols-2 gap-3 rounded-2xl border border-zinc-800 bg-gradient-to-b from-[#15151B] to-[#09090C] p-3">
+            <!-- FRONT 2D -->
+            <div class="flex flex-col items-center">
+              <span class="mb-1.5 rounded-full bg-brandSurface px-2.5 py-0.5 text-[11px] font-extrabold text-zinc-300">أمامي</span>
+              <svg viewBox="0 0 180 340" class="w-full max-w-[165px] h-auto select-none" role="img" aria-label="مجسم العضلات الأمامي">
+                <!-- Head, Neck, Torso Outline, Forearms & Shins -->
+                <ellipse cx="90" cy="28" rx="15" ry="19" fill="#27272A" stroke="#52525B" stroke-width="1.4" />
+                <rect x="82" y="46" width="16" height="12" rx="4" fill="#27272A" />
+                <path d="M56 62 Q90 56 124 62 L116 164 L64 164 Z" fill="#1C1C22" stroke="#3F3F46" stroke-width="1.4" />
+                <rect x="64" y="164" width="52" height="24" rx="8" fill="#1C1C22" stroke="#3F3F46" stroke-width="1.4" />
+                <path d="M40 126 L32 178 L44 180 L52 128 Z" fill="#27272A" />
+                <path d="M140 126 L148 178 L136 180 L128 128 Z" fill="#27272A" />
+                <path d="M63 260 L58 326 L73 326 L77 260 Z" fill="#27272A" />
+                <path d="M117 260 L122 326 L107 326 L103 260 Z" fill="#27272A" />
+
+                <!-- Shoulders Front -->
+                <ellipse data-muscle="shoulders" cx="52" cy="71" rx="12.5" ry="10.5" class="muscle-part-2d" fill="#3F3F46" stroke="#71717A" stroke-width="1.2" />
+                <ellipse data-muscle="shoulders" cx="128" cy="71" rx="12.5" ry="10.5" class="muscle-part-2d" fill="#3F3F46" stroke="#71717A" stroke-width="1.2" />
+
+                <!-- Chest -->
+                <path data-muscle="chest" d="M62 66 Q76 62 88 68 L88 94 Q74 98 60 90 Z" class="muscle-part-2d" fill="#3F3F46" stroke="#71717A" stroke-width="1.2" />
+                <path data-muscle="chest" d="M118 66 Q104 62 92 68 L92 94 Q106 98 120 90 Z" class="muscle-part-2d" fill="#3F3F46" stroke="#71717A" stroke-width="1.2" />
+
+                <!-- Abs -->
+                <g data-muscle="abs" class="muscle-part-2d">
+                  <rect x="76" y="100" width="12" height="13" rx="3" fill="#3F3F46" stroke="#71717A" stroke-width="1" />
+                  <rect x="92" y="100" width="12" height="13" rx="3" fill="#3F3F46" stroke="#71717A" stroke-width="1" />
+                  <rect x="76" y="116" width="12" height="13" rx="3" fill="#3F3F46" stroke="#71717A" stroke-width="1" />
+                  <rect x="92" y="116" width="12" height="13" rx="3" fill="#3F3F46" stroke="#71717A" stroke-width="1" />
+                  <rect x="77" y="132" width="11" height="12" rx="3" fill="#3F3F46" stroke="#71717A" stroke-width="1" />
+                  <rect x="92" y="132" width="11" height="12" rx="3" fill="#3F3F46" stroke="#71717A" stroke-width="1" />
+                </g>
+
+                <!-- Biceps -->
+                <ellipse data-muscle="biceps" cx="46" cy="103" rx="7.5" ry="17.5" transform="rotate(8 46 103)" class="muscle-part-2d" fill="#3F3F46" stroke="#71717A" stroke-width="1.2" />
+                <ellipse data-muscle="biceps" cx="134" cy="103" rx="7.5" ry="17.5" transform="rotate(-8 134 103)" class="muscle-part-2d" fill="#3F3F46" stroke="#71717A" stroke-width="1.2" />
+
+                <!-- Quads -->
+                <path data-muscle="quads" d="M62 188 L79 188 L77 256 L60 256 Z" class="muscle-part-2d" fill="#3F3F46" stroke="#71717A" stroke-width="1.2" />
+                <path data-muscle="quads" d="M101 188 L118 188 L120 256 L103 256 Z" class="muscle-part-2d" fill="#3F3F46" stroke="#71717A" stroke-width="1.2" />
+              </svg>
+            </div>
+
+            <!-- BACK 2D -->
+            <div class="flex flex-col items-center">
+              <span class="mb-1.5 rounded-full bg-brandSurface px-2.5 py-0.5 text-[11px] font-extrabold text-zinc-300">خلفي</span>
+              <svg viewBox="0 0 180 340" class="w-full max-w-[165px] h-auto select-none" role="img" aria-label="مجسم العضلات الخلفي">
+                <ellipse cx="90" cy="28" rx="15" ry="19" fill="#27272A" stroke="#52525B" stroke-width="1.4" />
+                <rect x="82" y="46" width="16" height="12" rx="4" fill="#27272A" />
+                <path d="M56 62 Q90 56 124 62 L116 164 L64 164 Z" fill="#1C1C22" stroke="#3F3F46" stroke-width="1.4" />
+                <rect x="64" y="164" width="52" height="24" rx="8" fill="#1C1C22" stroke="#3F3F46" stroke-width="1.4" />
+                <path d="M40 126 L32 178 L44 180 L52 128 Z" fill="#27272A" />
+                <path d="M140 126 L148 178 L136 180 L128 128 Z" fill="#27272A" />
+
+                <!-- Shoulders Rear -->
+                <ellipse data-muscle="shoulders" cx="52" cy="71" rx="12.5" ry="10.5" class="muscle-part-2d" fill="#3F3F46" stroke="#71717A" stroke-width="1.2" />
+                <ellipse data-muscle="shoulders" cx="128" cy="71" rx="12.5" ry="10.5" class="muscle-part-2d" fill="#3F3F46" stroke="#71717A" stroke-width="1.2" />
+
+                <!-- Back -->
+                <path data-muscle="back" d="M62 66 L118 66 L110 155 L90 161 L70 155 Z" class="muscle-part-2d" fill="#3F3F46" stroke="#71717A" stroke-width="1.2" />
+
+                <!-- Triceps -->
+                <ellipse data-muscle="triceps" cx="46" cy="103" rx="7.5" ry="17.5" transform="rotate(8 46 103)" class="muscle-part-2d" fill="#3F3F46" stroke="#71717A" stroke-width="1.2" />
+                <ellipse data-muscle="triceps" cx="134" cy="103" rx="7.5" ry="17.5" transform="rotate(-8 134 103)" class="muscle-part-2d" fill="#3F3F46" stroke="#71717A" stroke-width="1.2" />
+
+                <!-- Hamstrings -->
+                <path data-muscle="hamstrings" d="M62 171 L88 171 L84 256 L61 256 Z" class="muscle-part-2d" fill="#3F3F46" stroke="#71717A" stroke-width="1.2" />
+                <path data-muscle="hamstrings" d="M92 171 L118 171 L119 256 L96 256 Z" class="muscle-part-2d" fill="#3F3F46" stroke="#71717A" stroke-width="1.2" />
+
+                <!-- Calves -->
+                <ellipse data-muscle="calves" cx="68" cy="292" rx="8" ry="24" class="muscle-part-2d" fill="#3F3F46" stroke="#71717A" stroke-width="1.2" />
+                <ellipse data-muscle="calves" cx="112" cy="292" rx="8" ry="24" class="muscle-part-2d" fill="#3F3F46" stroke="#71717A" stroke-width="1.2" />
+              </svg>
+            </div>
+          </div>
+
+          <!-- Quick Filter Pills ("الكل" + Each Muscle) -->
+          <div id="musclePillsContainer" class="mt-3 flex flex-wrap gap-1.5"></div>
+        </div>
+
+        <!-- Exercise Cards Grid (Compact Cards + Per-Card "الشرح" Panel with 3D Figure) -->
+        <div id="exerciseListAnchor" class="lg:col-span-7">
+          <div id="exerciseGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- 4. SECTION 2: COACHING (COACH ANTONIOS + CALORIES + SUBSCRIPTIONS)  -->
+    <!-- =================================================================== -->
+    <section id="coaching" class="border-y border-zinc-800/80 bg-brandCard/50 py-12">
+      <div class="mx-auto max-w-7xl px-4 sm:px-6 space-y-12">
+        <!-- Coach Antonios Profile (Fixed Photo, No Upload/Change Controls) -->
+        <div class="rounded-3xl border border-zinc-800 bg-brandCard p-6 sm:p-8 shadow-xl">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-7 items-center">
+            <div class="lg:col-span-4">
+              <div class="mx-auto max-w-xs rounded-3xl border-2 border-brandYellow/60 bg-brandBlack p-2.5 shadow-xl">
+                <div class="relative h-72 sm:h-80 w-full overflow-hidden rounded-2xl bg-brandSurface">
+                  <img
+                    id="coachImg"
+                    src="https://drive.google.com/uc?export=view&id=1sobvFPR6HGKVjObsaLaqHEuo8yf13Tr9"
+                    alt="كوتش انطونيوس"
+                    referrerpolicy="no-referrer"
+                    class="h-full w-full object-cover object-top"
+                  />
+                  <div id="coachFallback" class="hidden flex h-full w-full flex-col items-center justify-center bg-gradient-to-b from-brandSurface to-brandBlack p-5 text-center">
+                    <div class="mb-2.5 flex h-16 w-16 items-center justify-center rounded-2xl bg-brandYellow text-2xl font-black text-brandBlack">PF</div>
+                    <div class="text-base font-black text-white">كوتش انطونيوس</div>
+                    <p class="mt-1 text-xs text-zinc-400">مدرب معتمد في PRO FIT</p>
+                  </div>
+                </div>
+                <div class="mt-2.5 flex items-center justify-between px-2">
+                  <div>
+                    <div class="text-sm font-black text-white">كوتش انطونيوس</div>
+                    <div class="text-[11px] font-bold text-brandYellow">كبير المدربين • PRO FIT</div>
+                  </div>
+                  <span class="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-brandYellow/30 bg-brandYellow/10 text-brandYellow" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" class="h-4 w-4 fill-none stroke-current" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <div class="lg:col-span-8 space-y-4">
+              <span class="inline-flex items-center gap-1.5 rounded-full bg-brandYellow/15 border border-brandYellow/35 px-3.5 py-1 text-xs font-extrabold text-brandYellow">
+                <svg viewBox="0 0 24 24" class="h-3.5 w-3.5 fill-none stroke-current" stroke-width="2.2"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></svg>
+                <span>الكوتشنج والمتابعة الفردية</span>
+              </span>
+              <h2 class="text-2xl sm:text-3xl font-black text-white leading-tight">
+                تدريب ومتابعة مباشرة مع <span class="text-brandYellow">كوتش انطونيوس</span>
+              </h2>
+              <p class="text-sm sm:text-base text-zinc-300 leading-relaxed">
+                برامج تدريبية مصممة حسب هدفك ومستواك مع متابعة أسبوعية للأداء، ضبط التكنيك والمدى الحركي، وتحديد احتياجك اليومي من السعرات والبروتين والكارب والدهون لتحقيق أفضل نتيجة بأمان واستمرارية.
+              </p>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1 text-xs font-bold text-zinc-200">
+                <div class="flex items-center gap-2 rounded-xl border border-zinc-800 bg-brandBlack/70 p-3">
+                  <svg viewBox="0 0 24 24" class="h-4 w-4 shrink-0 text-brandYellow fill-none stroke-current" stroke-width="2.4"><path d="M20 6 9 17l-5-5"/></svg>
+                  <span>خطة تدريب مخصصة لهدفك</span>
+                </div>
+                <div class="flex items-center gap-2 rounded-xl border border-zinc-800 bg-brandBlack/70 p-3">
+                  <svg viewBox="0 0 24 24" class="h-4 w-4 shrink-0 text-brandYellow fill-none stroke-current" stroke-width="2.4"><path d="M20 6 9 17l-5-5"/></svg>
+                  <span>متابعة التكنيك وتطور الأوزان</span>
+                </div>
+                <div class="flex items-center gap-2 rounded-xl border border-zinc-800 bg-brandBlack/70 p-3">
+                  <svg viewBox="0 0 24 24" class="h-4 w-4 shrink-0 text-brandYellow fill-none stroke-current" stroke-width="2.4"><path d="M20 6 9 17l-5-5"/></svg>
+                  <span>حساب السعرات والماكروز بدقة</span>
+                </div>
+              </div>
+              <div class="flex flex-wrap items-center gap-3 pt-2">
+                <a
+                  href="https://wa.me/201271311236?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%20PRO%20FIT%20%D9%88%D9%83%D9%88%D8%AA%D8%B4%20%D8%A7%D9%86%D8%B7%D9%88%D9%86%D9%8A%D9%88%D8%B3%D8%8C%20%D8%A3%D8%B1%D9%8A%D8%AF%20%D8%A7%D9%84%D8%A8%D8%AF%D8%A1%20%D9%81%D9%8A%20%D9%86%D8%B8%D8%A7%D9%85%20%D8%A7%D9%84%D9%83%D9%88%D8%AA%D8%B4%D9%86%D8%AC."
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="inline-flex items-center gap-2 rounded-2xl bg-brandYellow px-6 py-3 text-xs sm:text-sm font-black text-brandBlack transition hover:bg-brandAmber"
+                >
+                  <svg viewBox="0 0 24 24" class="h-4 w-4 fill-current"><path d="M12.02 2C6.5 2 2 6.45 2 11.93c0 1.94.57 3.83 1.64 5.45L2.58 22l4.78-1.25a10.07 10.07 0 0 0 4.65 1.14h.01c5.52 0 10.01-4.45 10.01-9.93S17.54 2 12.02 2zm5.83 14.11c-.25.69-1.43 1.32-1.99 1.41-.53.08-1.19.11-1.91-.12-.44-.14-1-.32-1.72-.63-3.03-1.3-5.01-4.33-5.16-4.53-.15-.2-1.23-1.62-1.23-3.09s.77-2.19 1.05-2.49c.28-.3.6-.38.8-.38h.58c.18 0 .43.01.68.52.25.6.85 2.05.92 2.2.08.15.12.33.02.53-.1.2-.15.33-.3.51-.15.18-.32.4-.45.54-.15.15-.31.32-.13.62.18.3.78 1.28 1.68 2.08 1.16 1.02 2.14 1.35 2.44 1.5.3.15.48.12.65-.08.18-.2.75-.87.95-1.17.2-.3.4-.25.68-.15.28.1 1.75.82 2.05.97.3.15.5.22.58.35.08.12.08.73-.17 1.42z"/></svg>
+                  <span>استفسر عن الكوتشنج على واتساب</span>
+                </a>
+                <span class="inline-flex items-center gap-1.5 text-xs font-bold text-zinc-400">
+                  <svg viewBox="0 0 24 24" class="h-4 w-4 text-brandYellow fill-none stroke-current" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.58 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                  <span>01271311236</span>
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Calories, Protein, Carbs & Fats Calculator (NO Meal Tables) -->
+        <div id="nutrition" class="mx-auto max-w-4xl rounded-3xl border border-brandYellow/30 bg-brandCard p-6 sm:p-8 shadow-xl">
+          <div class="mb-5 border-b border-zinc-800 pb-3">
+            <span class="inline-flex items-center gap-1.5 text-xs font-extrabold text-brandYellow">
+              <svg viewBox="0 0 24 24" class="h-4 w-4 fill-none stroke-current" stroke-width="2.2"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+              <span>حاسبة السعرات والماكروز</span>
+            </span>
+            <h3 class="text-xl font-black text-white mt-0.5">احسب سعراتك اليومية والبروتين والكارب والدهون</h3>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+            <div class="lg:col-span-7 space-y-4">
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <div>
+                  <label for="calcAge" class="flex items-center gap-1 text-xs font-bold text-zinc-400 mb-1">
+                    <svg viewBox="0 0 24 24" class="h-3.5 w-3.5 text-brandYellow fill-none stroke-current" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+                    <span>العمر (سنة)</span>
+                  </label>
+                  <input id="calcAge" type="number" min="14" max="90" value="25" class="w-full rounded-xl border border-zinc-700 bg-brandBlack px-3 py-2 text-sm font-bold text-white focus:border-brandYellow focus:outline-none" />
+                </div>
+                <div>
+                  <label for="calcGender" class="flex items-center gap-1 text-xs font-bold text-zinc-400 mb-1">
+                    <svg viewBox="0 0 24 24" class="h-3.5 w-3.5 text-brandYellow fill-none stroke-current" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>
+                    <span>النوع</span>
+                  </label>
+                  <select id="calcGender" class="w-full rounded-xl border border-zinc-700 bg-brandBlack px-3 py-2 text-sm font-bold text-white focus:border-brandYellow focus:outline-none">
+                    <option value="male">ذكر</option>
+                    <option value="female">أنثى</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="calcWeight" class="flex items-center gap-1 text-xs font-bold text-zinc-400 mb-1">
+                    <svg viewBox="0 0 24 24" class="h-3.5 w-3.5 text-brandYellow fill-none stroke-current" stroke-width="2"><path d="M6 18h12l2-12H4l2 12z"/><path d="M9 6V4a3 3 0 0 1 6 0v2"/></svg>
+                    <span>الوزن (كجم)</span>
+                  </label>
+                  <input id="calcWeight" type="number" min="35" max="250" value="78" class="w-full rounded-xl border border-zinc-700 bg-brandBlack px-3 py-2 text-sm font-bold text-white focus:border-brandYellow focus:outline-none" />
+                </div>
+                <div>
+                  <label for="calcHeight" class="flex items-center gap-1 text-xs font-bold text-zinc-400 mb-1">
+                    <svg viewBox="0 0 24 24" class="h-3.5 w-3.5 text-brandYellow fill-none stroke-current" stroke-width="2"><path d="M12 3v18M8 7l4-4 4 4M8 17l4 4 4-4"/></svg>
+                    <span>الطول (سم)</span>
+                  </label>
+                  <input id="calcHeight" type="number" min="120" max="230" value="176" class="w-full rounded-xl border border-zinc-700 bg-brandBlack px-3 py-2 text-sm font-bold text-white focus:border-brandYellow focus:outline-none" />
+                </div>
+              </div>
+
+              <div>
+                <label for="calcActivity" class="flex items-center gap-1 text-xs font-bold text-zinc-400 mb-1">
+                  <svg viewBox="0 0 24 24" class="h-3.5 w-3.5 text-brandYellow fill-none stroke-current" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+                  <span>مستوى النشاط البدني</span>
+                </label>
+                <select id="calcActivity" class="w-full rounded-xl border border-zinc-700 bg-brandBlack px-3.5 py-2.5 text-sm font-bold text-white focus:border-brandYellow focus:outline-none">
+                  <option value="1.2">خامل (بدون تمرين منتظم)</option>
+                  <option value="1.375">نشاط خفيف (تمرين 1-3 أيام أسبوعياً)</option>
+                  <option value="1.55" selected>نشاط متوسط (تمرين 3-5 أيام أسبوعياً)</option>
+                  <option value="1.725">نشاط عالي (تمرين شاق 6-7 أيام أسبوعياً)</option>
+                </select>
+              </div>
+
+              <div>
+                <span class="flex items-center gap-1 text-xs font-bold text-zinc-400 mb-1.5">
+                  <svg viewBox="0 0 24 24" class="h-3.5 w-3.5 text-brandYellow fill-none stroke-current" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg>
+                  <span>الهدف</span>
+                </span>
+                <div class="grid grid-cols-3 gap-2">
+                  <button type="button" data-goal="cut" class="goal-btn cursor-pointer rounded-xl border border-zinc-700 bg-brandSurface py-2 text-xs font-extrabold text-zinc-300 transition">تنشيف</button>
+                  <button type="button" data-goal="maintain" class="goal-btn cursor-pointer rounded-xl border border-zinc-700 bg-brandSurface py-2 text-xs font-extrabold text-zinc-300 transition">ثبات</button>
+                  <button type="button" data-goal="bulk" class="goal-btn cursor-pointer rounded-xl border border-zinc-700 bg-brandSurface py-2 text-xs font-extrabold text-zinc-300 transition">تضخيم</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="lg:col-span-5 rounded-2xl border border-brandYellow/35 bg-brandBlack p-5 space-y-4">
+              <div class="flex items-center justify-between border-b border-zinc-800 pb-3">
+                <span class="inline-flex items-center gap-1.5 text-xs font-bold text-zinc-400">
+                  <svg viewBox="0 0 24 24" class="h-4 w-4 text-brandYellow fill-none stroke-current" stroke-width="2.2"><path d="M12 3c2.5 3.5 6 5.5 6 10a6 6 0 0 1-12 0c0-2.5 1.5-4.5 3-6-.2 2 .8 3 2 3 0-3 1-5.5 1-7z"/></svg>
+                  <span>السعرات اليومية</span>
+                </span>
+                <span id="targetCaloriesBadge" class="text-2xl font-black text-brandYellow"></span>
+              </div>
+              <div class="grid grid-cols-3 gap-2 text-center">
+                <div class="rounded-xl bg-brandCard border border-zinc-800 p-3">
+                  <div id="targetProtein" class="text-base font-black text-brandYellow"></div>
+                  <div class="text-[11px] text-zinc-400 mt-0.5">بروتين</div>
+                </div>
+                <div class="rounded-xl bg-brandCard border border-zinc-800 p-3">
+                  <div id="targetCarbs" class="text-base font-black text-white"></div>
+                  <div class="text-[11px] text-zinc-400 mt-0.5">كارب</div>
+                </div>
+                <div class="rounded-xl bg-brandCard border border-zinc-800 p-3">
+                  <div id="targetFats" class="text-base font-black text-white"></div>
+                  <div class="text-[11px] text-zinc-400 mt-0.5">دهون</div>
+                </div>
+              </div>
+              <div class="flex items-center justify-between text-xs text-zinc-400">
+                <span class="inline-flex items-center gap-1">
+                  <svg viewBox="0 0 24 24" class="h-3.5 w-3.5 text-brandYellow fill-none stroke-current" stroke-width="2"><path d="M12 20V10M18 20V4M6 20v-6"/></svg>
+                  <span>معدل الحرق الأساسي (BMR):</span>
+                </span>
+                <span id="bmrValue" class="font-bold text-zinc-200"></span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Subscription Plans: 400 / 600 / 900 EGP -->
+        <div id="subscriptions" class="space-y-6">
+          <div class="text-center max-w-xl mx-auto">
+            <span class="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-brandYellow">
+              <svg viewBox="0 0 24 24" class="h-4 w-4 fill-none stroke-current" stroke-width="2.2"><path d="M20 7H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2z"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>
+              <span>الاشتراكات</span>
+            </span>
+            <h3 class="mt-1 text-2xl sm:text-3xl font-black text-white">اختر باقتك وابدأ على واتساب</h3>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch">
+            <!-- 1 Month = 400 EGP -->
+            <div class="flex flex-col justify-between rounded-3xl border border-zinc-800 bg-brandCard p-6 transition hover:border-brandYellow/50">
+              <div>
+                <div class="flex items-center justify-between mb-3">
+                  <span class="inline-flex items-center gap-1 rounded-xl bg-brandSurface px-3 py-1 text-xs font-extrabold text-zinc-300">
+                    <svg viewBox="0 0 24 24" class="h-3.5 w-3.5 text-brandYellow fill-none stroke-current" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+                    <span>مدة شهر</span>
+                  </span>
+                  <span class="text-xs font-bold text-zinc-400">اشتراك شهر</span>
+                </div>
+                <h4 class="text-lg font-black text-white">اشتراك شهر</h4>
+                <div class="mt-3 flex items-baseline gap-1">
+                  <span class="text-4xl font-black text-brandYellow">400</span>
+                  <span class="text-sm font-bold text-zinc-400">جنيه</span>
+                </div>
+                <ul class="mt-5 space-y-2 text-xs sm:text-sm text-zinc-300">
+                  <li class="flex items-center gap-2"><svg viewBox="0 0 24 24" class="h-4 w-4 shrink-0 text-brandYellow fill-none stroke-current" stroke-width="2.4"><path d="M20 6 9 17l-5-5"/></svg><span>جدول تدريبي مناسب لهدفك</span></li>
+                  <li class="flex items-center gap-2"><svg viewBox="0 0 24 24" class="h-4 w-4 shrink-0 text-brandYellow fill-none stroke-current" stroke-width="2.4"><path d="M20 6 9 17l-5-5"/></svg><span>حساب السعرات والبروتين والكارب</span></li>
+                  <li class="flex items-center gap-2"><svg viewBox="0 0 24 24" class="h-4 w-4 shrink-0 text-brandYellow fill-none stroke-current" stroke-width="2.4"><path d="M20 6 9 17l-5-5"/></svg><span>متابعة عبر واتساب</span></li>
+                </ul>
+              </div>
+              <a
+                href="https://wa.me/201271311236?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%20PRO%20FIT%D8%8C%20%D8%A3%D8%B1%D9%8A%D8%AF%20%D8%A7%D9%84%D8%A7%D8%B4%D8%AA%D8%B1%D8%A7%D9%83%20%D9%81%D9%8A%20%D8%A8%D8%A7%D9%82%D8%A9%20%D8%A7%D8%B4%D8%AA%D8%B1%D8%A7%D9%83%20%D8%B4%D9%87%D8%B1%20%D8%A8%D8%B3%D8%B9%D8%B1%20400%20%D8%AC%D9%86%D9%8A%D9%87."
+                target="_blank"
+                rel="noopener noreferrer"
+                class="mt-6 flex w-full items-center justify-center gap-2 rounded-2xl bg-brandYellow py-3 text-center text-sm font-black text-brandBlack transition hover:bg-brandAmber"
+              >
+                <svg viewBox="0 0 24 24" class="h-4 w-4 fill-current"><path d="M12.02 2C6.5 2 2 6.45 2 11.93c0 1.94.57 3.83 1.64 5.45L2.58 22l4.78-1.25a10.07 10.07 0 0 0 4.65 1.14h.01c5.52 0 10.01-4.45 10.01-9.93S17.54 2 12.02 2z"/></svg>
+                <span>اشترك الآن — 400 جنيه</span>
+              </a>
+            </div>
+
+            <!-- 2 Months = 600 EGP -->
+            <div class="relative flex flex-col justify-between rounded-3xl border-2 border-brandYellow bg-gradient-to-b from-brandSurface to-brandCard p-6 shadow-xl yellow-glow">
+              <div class="absolute -top-3 right-5 inline-flex items-center gap-1 rounded-full bg-brandYellow px-3 py-0.5 text-[11px] font-black text-brandBlack">
+                <svg viewBox="0 0 24 24" class="h-3 w-3 fill-current"><path d="m12 2 2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z"/></svg>
+                <span>الأكثر طلباً</span>
+              </div>
+              <div>
+                <div class="flex items-center justify-between mb-3 mt-1">
+                  <span class="inline-flex items-center gap-1 rounded-xl bg-brandYellow/15 border border-brandYellow/30 px-3 py-1 text-xs font-extrabold text-brandYellow">
+                    <svg viewBox="0 0 24 24" class="h-3.5 w-3.5 fill-none stroke-current" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+                    <span>مدة شهرين</span>
+                  </span>
+                  <span class="text-xs font-bold text-zinc-400">اشتراك شهرين</span>
+                </div>
+                <h4 class="text-lg font-black text-white">اشتراك شهرين</h4>
+                <div class="mt-3 flex items-baseline gap-1">
+                  <span class="text-4xl font-black text-brandYellow">600</span>
+                  <span class="text-sm font-bold text-zinc-400">جنيه</span>
+                </div>
+                <ul class="mt-5 space-y-2 text-xs sm:text-sm text-zinc-200">
+                  <li class="flex items-center gap-2"><svg viewBox="0 0 24 24" class="h-4 w-4 shrink-0 text-brandYellow fill-none stroke-current" stroke-width="2.4"><path d="M20 6 9 17l-5-5"/></svg><span>جدول تدريبي متدرج وتعديل أسبوعي</span></li>
+                  <li class="flex items-center gap-2"><svg viewBox="0 0 24 24" class="h-4 w-4 shrink-0 text-brandYellow fill-none stroke-current" stroke-width="2.4"><path d="M20 6 9 17l-5-5"/></svg><span>خطة سعرات وماكروز دقيقة</span></li>
+                  <li class="flex items-center gap-2"><svg viewBox="0 0 24 24" class="h-4 w-4 shrink-0 text-brandYellow fill-none stroke-current" stroke-width="2.4"><path d="M20 6 9 17l-5-5"/></svg><span>متابعة مستمرة مع كوتش انطونيوس</span></li>
+                </ul>
+              </div>
+              <a
+                href="https://wa.me/201271311236?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%20PRO%20FIT%D8%8C%20%D8%A3%D8%B1%D9%8A%D8%AF%20%D8%A7%D9%84%D8%A7%D8%B4%D8%AA%D8%B1%D8%A7%D9%83%20%D9%81%D9%8A%20%D8%A8%D8%A7%D9%82%D8%A9%20%D8%A7%D8%B4%D8%AA%D8%B1%D8%A7%D9%83%20%D8%B4%D9%87%D8%B1%D9%8A%D9%86%20%D8%A8%D8%B3%D8%B9%D8%B1%20600%20%D8%AC%D9%86%D9%8A%D9%87."
+                target="_blank"
+                rel="noopener noreferrer"
+                class="mt-6 flex w-full items-center justify-center gap-2 rounded-2xl bg-brandYellow py-3 text-center text-sm font-black text-brandBlack transition hover:bg-brandAmber"
+              >
+                <svg viewBox="0 0 24 24" class="h-4 w-4 fill-current"><path d="M12.02 2C6.5 2 2 6.45 2 11.93c0 1.94.57 3.83 1.64 5.45L2.58 22l4.78-1.25a10.07 10.07 0 0 0 4.65 1.14h.01c5.52 0 10.01-4.45 10.01-9.93S17.54 2 12.02 2z"/></svg>
+                <span>اشترك الآن — 600 جنيه</span>
+              </a>
+            </div>
+
+            <!-- 3 Months = 900 EGP -->
+            <div class="flex flex-col justify-between rounded-3xl border border-zinc-800 bg-brandCard p-6 transition hover:border-brandYellow/50">
+              <div>
+                <div class="flex items-center justify-between mb-3">
+                  <span class="inline-flex items-center gap-1 rounded-xl bg-brandSurface px-3 py-1 text-xs font-extrabold text-zinc-300">
+                    <svg viewBox="0 0 24 24" class="h-3.5 w-3.5 text-brandYellow fill-none stroke-current" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+                    <span>مدة 3 شهور</span>
+                  </span>
+                  <span class="text-xs font-bold text-zinc-400">اشتراك 3 شهور</span>
+                </div>
+                <h4 class="text-lg font-black text-white">اشتراك 3 شهور</h4>
+                <div class="mt-3 flex items-baseline gap-1">
+                  <span class="text-4xl font-black text-brandYellow">900</span>
+                  <span class="text-sm font-bold text-zinc-400">جنيه</span>
+                </div>
+                <ul class="mt-5 space-y-2 text-xs sm:text-sm text-zinc-300">
+                  <li class="flex items-center gap-2"><svg viewBox="0 0 24 24" class="h-4 w-4 shrink-0 text-brandYellow fill-none stroke-current" stroke-width="2.4"><path d="M20 6 9 17l-5-5"/></svg><span>برنامج تدريب وسعرات لـ 3 شهور</span></li>
+                  <li class="flex items-center gap-2"><svg viewBox="0 0 24 24" class="h-4 w-4 shrink-0 text-brandYellow fill-none stroke-current" stroke-width="2.4"><path d="M20 6 9 17l-5-5"/></svg><span>تحديث مستمر للأحمال والنتائج</span></li>
+                  <li class="flex items-center gap-2"><svg viewBox="0 0 24 24" class="h-4 w-4 shrink-0 text-brandYellow fill-none stroke-current" stroke-width="2.4"><path d="M20 6 9 17l-5-5"/></svg><span>متابعة شاملة عبر واتساب</span></li>
+                </ul>
+              </div>
+              <a
+                href="https://wa.me/201271311236?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%20PRO%20FIT%D8%8C%20%D8%A3%D8%B1%D9%8A%D8%AF%20%D8%A7%D9%84%D8%A7%D8%B4%D8%AA%D8%B1%D8%A7%D9%83%20%D9%81%D9%8A%20%D8%A8%D8%A7%D9%82%D8%A9%20%D8%A7%D8%B4%D8%AA%D8%B1%D8%A7%D9%83%203%20%D8%B4%D9%87%D9%88%D8%B1%20%D8%A8%D8%B3%D8%B9%D8%B1%20900%20%D8%AC%D9%86%D9%8A%D9%87."
+                target="_blank"
+                rel="noopener noreferrer"
+                class="mt-6 flex w-full items-center justify-center gap-2 rounded-2xl bg-brandYellow py-3 text-center text-sm font-black text-brandBlack transition hover:bg-brandAmber"
+              >
+                <svg viewBox="0 0 24 24" class="h-4 w-4 fill-current"><path d="M12.02 2C6.5 2 2 6.45 2 11.93c0 1.94.57 3.83 1.64 5.45L2.58 22l4.78-1.25a10.07 10.07 0 0 0 4.65 1.14h.01c5.52 0 10.01-4.45 10.01-9.93S17.54 2 12.02 2z"/></svg>
+                <span>اشترك الآن — 900 جنيه</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- 5. SECTION 3: WORKOUT SPLITS (PPL / UPPER-LOWER / ARNOLD / FULL)   -->
+    <!-- =================================================================== -->
+    <section id="splits" class="mx-auto max-w-7xl px-4 py-12 sm:px-6">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-7">
+        <div>
+          <span class="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-brandYellow">
+            <svg viewBox="0 0 24 24" class="h-4 w-4 fill-none stroke-current" stroke-width="2.2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+            <span>الأنظمة</span>
+          </span>
+          <h2 class="mt-1 text-2xl sm:text-3xl font-black text-white">بوش بول ليج • أبر ولور • أرنولد • فل بادي</h2>
+        </div>
+        <p class="text-xs sm:text-sm text-zinc-400">
+          حدّد الأيام المنجزة وسيتم حفظ تقدمك وتسجيل إنجازاتك تلقائياً.
+        </p>
+      </div>
+
+      <div id="splitTabs" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mb-6"></div>
+      <div id="splitOverview" class="mb-6 rounded-2xl border border-zinc-800 bg-brandCard p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4"></div>
+      <div id="splitDaysGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5"></div>
+    </section>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- 6. FLOATING WHATSAPP BUTTON + 3-SECTION BOTTOM NAVIGATION BAR         -->
+  <!-- ===================================================================== -->
+  <a
+    href="https://wa.me/201271311236"
+    target="_blank"
+    rel="noopener noreferrer"
+    aria-label="واتساب PRO FIT 01271311236"
+    class="fixed bottom-20 left-4 z-40 flex items-center gap-2 rounded-full bg-brandYellow px-4 py-2.5 text-brandBlack font-black text-xs sm:text-sm shadow-2xl transition hover:scale-105 hover:bg-brandAmber yellow-glow"
+  >
+    <svg viewBox="0 0 32 32" class="h-5 w-5 fill-current shrink-0" aria-hidden="true">
+      <path d="M16.02 3C8.84 3 3 8.78 3 15.89c0 2.52.74 4.98 2.14 7.08L3.76 29l6.22-1.62a13.1 13.1 0 0 0 6.04 1.48h.01c7.18 0 13.02-5.78 13.02-12.89S23.2 3 16.02 3zm7.58 18.34c-.32.9-1.86 1.72-2.58 1.83-.68.1-1.54.14-2.48-.16-.57-.18-1.3-.42-2.24-.82-3.94-1.69-6.51-5.63-6.71-5.89-.2-.26-1.6-2.11-1.6-4.02s1-2.85 1.36-3.24c.36-.39.78-.49 1.04-.49.26 0 .52.01.75.02.24.01.56-.09.88.67.32.78 1.1 2.67 1.2 2.86.1.2.16.43.03.69-.13.26-.2.43-.39.66-.2.23-.41.52-.59.7-.2.2-.4.41-.17.81.23.39 1.02 1.67 2.19 2.71 1.51 1.33 2.78 1.75 3.17 1.94.39.2.62.16.85-.1.23-.26.98-1.13 1.24-1.52.26-.39.52-.32.88-.19.36.13 2.28 1.07 2.67 1.26.39.2.65.29.75.46.1.16.1.95-.22 1.85z"/>
+    </svg>
+    <span>01271311236</span>
+  </a>
+
+  <nav aria-label="التنقل الرئيسي" class="fixed bottom-0 inset-x-0 z-40 border-t border-zinc-800 bg-brandBlack/95 backdrop-blur-md">
+    <div class="mx-auto grid max-w-xl grid-cols-3 gap-1.5 px-3 py-2">
+      <a href="#exercises" data-nav="exercises" class="bottom-nav-link flex items-center justify-center gap-1.5 rounded-xl bg-brandYellow py-2.5 text-xs sm:text-sm font-black text-brandBlack transition">
+        <svg viewBox="0 0 24 24" class="h-4 w-4 fill-none stroke-current" stroke-width="2.3"><path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/></svg>
+        <span>التمارين</span>
+      </a>
+      <a href="#coaching" data-nav="coaching" class="bottom-nav-link flex items-center justify-center gap-1.5 rounded-xl bg-brandSurface py-2.5 text-xs sm:text-sm font-extrabold text-zinc-200 hover:text-brandYellow transition">
+        <svg viewBox="0 0 24 24" class="h-4 w-4 fill-none stroke-current" stroke-width="2.2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+        <span>الكوتشنج</span>
+      </a>
+      <a href="#splits" data-nav="splits" class="bottom-nav-link flex items-center justify-center gap-1.5 rounded-xl bg-brandSurface py-2.5 text-xs sm:text-sm font-extrabold text-zinc-200 hover:text-brandYellow transition">
+        <svg viewBox="0 0 24 24" class="h-4 w-4 fill-none stroke-current" stroke-width="2.2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+        <span>الأنظمة</span>
+      </a>
+    </div>
+  </nav>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // ---------------------------------------------------------------------
+      // SPLASH SCREEN CONTROLLER (1.5s AUTO PROGRESS + HARD 2000ms FALLBACK)
+      // ---------------------------------------------------------------------
+      let splashClosed = false;
+      let splashFallbackTimer = null;
+      let splashPrimaryTimer = null;
+
+      function closeSplash() {
+        if (splashClosed) return;
+        splashClosed = true;
+        clearTimeout(splashFallbackTimer);
+        clearTimeout(splashPrimaryTimer);
+
+        const splash = document.getElementById('splash');
+        if (!splash) return;
+        splash.classList.add('opacity-0', 'pointer-events-none');
+        setTimeout(() => {
+          if (splash && splash.parentNode) {
+            splash.remove();
+          }
+        }, 320);
+      }
+
+      function initSplash() {
+        // Hard safety timeout so splash never blocks entry even on slow/blocked assets
+        splashFallbackTimer = setTimeout(closeSplash, 2000);
+        // Smooth 1.5s entry progress dismissal
+        splashPrimaryTimer = setTimeout(closeSplash, 1500);
+
+        const img = document.getElementById('splashImg');
+        const fallback = document.getElementById('splashFallback');
+        if (img && fallback) {
+          const fileId = '1ictTD4cdxvZuH3z--RaTQkTkwBFv7Rpc';
+          const candidates = [
+            `https://drive.google.com/uc?export=view&id=${fileId}`,
+            `https://lh3.googleusercontent.com/d/${fileId}`,
+            `https://drive.google.com/thumbnail?id=${fileId}&sz=w900`
+          ];
+          let attempt = 0;
+
+          img.addEventListener('error', () => {
+            attempt += 1;
+            if (attempt < candidates.length) {
+              img.src = candidates[attempt];
+            } else {
+              img.classList.add('hidden');
+              fallback.classList.remove('hidden');
+            }
+          });
+        }
+      }
+
+      // ---------------------------------------------------------------------
+      // MUSCLE LABELS, EXERCISES DATASET & WORKOUT SPLITS DATASET
+      // ---------------------------------------------------------------------
+      const MUSCLE_LABELS = {
+        all: 'الكل',
+        chest: 'الصدر',
+        back: 'الظهر',
+        shoulders: 'الأكتاف',
+        biceps: 'البايسبس',
+        triceps: 'الترايسبس',
+        abs: 'البطن',
+        quads: 'الأماميات',
+        hamstrings: 'الخلفيات',
+        calves: 'السمانة'
+      };
+
+      const EXERCISES = [
+        {
+          id: 'bench-press',
+          muscleKey: 'chest',
+          nameAr: 'بنش برس بالبار المستوي',
+          nameEn: 'Flat Barbell Bench Press',
+          equipment: 'بار + بنش مستوي',
+          setsReps: '4 مجموعات × 6 - 10 عدات',
+          tempo: 'إيقاع: 3 ثوانٍ نزول • ثبات خفيف • صعود قوي',
+          motionType: 'press-horizontal',
+          primaryMuscle: 'عضلة الصدر الكبرى (Pectoralis Major)',
+          secondaryMuscles: 'الأكتاف الأمامية، الترايسبس',
+          steps: [
+            'استلقِ على البنش واجعل العينين أسفل البار مع تثبيت القدمين جيداً على الأرض.',
+            'امسك البار أوسع قليلاً من عرض الكتفين مع شد لوحي الكتف للخلف والأسفل.',
+            'أنزل البار بتحكم نحو منتصف الصدر بزاوية كوع حوالي 45 درجة مع الجسم.',
+            'ادفع البار لأعلى حتى امتداد شبه كامل دون قفل المفاصل بعنف.'
+          ],
+          safety: 'حافظ على استقرار الرسغين فوق الساعدين ولا ترفع الحوض عن البنش أثناء الدفع.',
+          mistakes: [
+            'فتح الأكواع بزاوية 90 درجة مما يجهد مفصل الكتف.',
+            'ارتداد البار بقوة عن الصدر في أسفل الحركة.'
+          ]
+        },
+        {
+          id: 'incline-db-press',
+          muscleKey: 'chest',
+          nameAr: 'ضغط دمبل بنش مائل',
+          nameEn: 'Incline Dumbbell Press',
+          equipment: 'دمبل + بنش مائل (30°)',
+          setsReps: '3 - 4 مجموعات × 8 - 12 عدة',
+          tempo: 'إيقاع: 3 ثوانٍ نزول • تمدد آمن • ضغط للأعلى',
+          motionType: 'press-incline',
+          primaryMuscle: 'أعلى الصدر (Upper Chest)',
+          secondaryMuscles: 'الأكتاف الأمامية، الترايسبس',
+          steps: [
+            'اضبط زاوية البنش بين 30 و40 درجة وثبّت الظهر والرأس جيداً.',
+            'ابدأ بالدمبلز فوق مستوى الصدر مع توجيه راحتي اليدين للأمام أو بزاوية مائلة.',
+            'أنزل الدمبلز ببطء حتى مستوى الصدر العلوي مع الحفاظ على ثبات الكتفين.',
+            'اضغط لأعلى وقارب الدمبلز دون اصطدامهما في القمة.'
+          ],
+          safety: 'تجنب رفع زاوية البنش كثيراً (أعلى من 45°) حتى لا يتحول الحمل للكتف الأمامي.',
+          mistakes: [
+            'إنزال الدمبلز بعمق مفرط يسبب سحباً أمامياً في الكتف.',
+            'تقوس أسفل الظهر بشكل مبالغ فيه.'
+          ]
+        },
+        {
+          id: 'chest-fly',
+          muscleKey: 'chest',
+          nameAr: 'تفتيح دمبل على البنش',
+          nameEn: 'Dumbbell Chest Fly',
+          equipment: 'دمبل + بنش مستوي',
+          setsReps: '3 مجموعات × 12 - 15 عدة',
+          tempo: 'إيقاع: 3 ثوانٍ فتح • انقباض واضح في المنتصف',
+          motionType: 'fly-arc',
+          primaryMuscle: 'عضلة الصدر الكبرى (تمدد وعزل)',
+          secondaryMuscles: 'الأكتاف الأمامية',
+          steps: [
+            'استلقِ وارفَع الدمبلز فوق الصدر مع ثني بسيط وثابت في الكوعين.',
+            'افتح ذراعيك في قوس واسع ومنضبط حتى تشعر بتمدد مريح في الصدر.',
+            'أعد الدمبلز في نفس المسار القوسي مع عصر عضلة الصدر في الأعلى.'
+          ],
+          safety: 'لا تفرد الكوعين بالكامل تحت وزن ثقيل لتجنب إجهاد الوتر.',
+          mistakes: [
+            'تحويل التمرين إلى ضغط (Press) عبر ثني وفرد الكوع بقوة.'
+          ]
+        },
+        {
+          id: 'lat-pulldown',
+          muscleKey: 'back',
+          nameAr: 'سحب أمامي عريض بالكابل',
+          nameEn: 'Wide-Grip Lat Pulldown',
+          equipment: 'جهاز الكابل العلوي',
+          setsReps: '4 مجموعات × 8 - 12 عدة',
+          tempo: 'إيقاع: سحب 2 ثانية • ثبات 1 ثانية • صعود متحكم',
+          motionType: 'pull-down',
+          primaryMuscle: 'العضلة الظهرية العريضة (Latissimus Dorsi)',
+          secondaryMuscles: 'البايسبس، عضلات أعلى الظهر الخلفية',
+          steps: [
+            'ثبّت الفخذين أسفل الوسادة وامسك البار أوسع من عرض الكتفين.',
+            'ابدأ بسحب الكتفين للأسفل ثم اسحب البار نحو أعلى الصدر.',
+            'وجّه الكوعين للأسفل والخلف مع الحفاظ على استقامة الجذع.'
+          ],
+          safety: 'تجنب سحب البار خلف الرقبة إذا كان هناك أي تيبس في الكتف.',
+          mistakes: [
+            'التأرجح للخلف بشكل كبير واستخدام زخم الجسم.'
+          ]
+        },
+        {
+          id: 'bent-row',
+          muscleKey: 'back',
+          nameAr: 'تجديف بالبار مع انحناء الجذع',
+          nameEn: 'Bent-Over Barbell Row',
+          equipment: 'بار حديدي',
+          setsReps: '4 مجموعات × 6 - 10 عدات',
+          tempo: 'إيقاع: سحب قوي • ثبات • نزول منضبط',
+          motionType: 'row-hinge',
+          primaryMuscle: 'سماكة الظهر والعضلة الظهرية العريضة',
+          secondaryMuscles: 'الخلفيات، أسفل الظهر المثبت، البايسبس',
+          steps: [
+            'قف بعرض الكتفين وانحنِ من مفصل الحوض للأمام مع الحفاظ على الظهر مستقيماً.',
+            'اسحب البار نحو البطن السفلية أو السرة مع تقريب لوحي الكتف.',
+            'أنزل البار ببطء مع الحفاظ على ثبات الجذع والرقبة في وضع محايد.'
+          ],
+          safety: 'أوقف الحركة فوراً إذا شعرت بتقوس أو ألم في أسفل الظهر.',
+          mistakes: [
+            'تقوس العمود الفقري أو رفع الرأس للأعلى بشكل مفرط.'
+          ]
+        },
+        {
+          id: 'overhead-press',
+          muscleKey: 'shoulders',
+          nameAr: 'ضغط كتف أمامي بالبار',
+          nameEn: 'Barbell Overhead Press',
+          equipment: 'بار حديدي',
+          setsReps: '4 مجموعات × 6 - 10 عدات',
+          tempo: 'إيقاع: ضغط للأعلى • نزول 2-3 ثوانٍ',
+          motionType: 'press-overhead',
+          primaryMuscle: 'الكتف الأمامي والجانبي',
+          secondaryMuscles: 'الترايسبس، عضلات الجذع والبطن',
+          steps: [
+            'قف منتصباً وشد عضلات البطن والمؤخرة لتثبيت الحوض.',
+            'ابدأ بالبار عند عظمة الترقوة والكوعان أسفل البار قليلاً.',
+            'ادفع البار لأعلى فوق الرأس مع تمرير الرأس للخلف قليلاً ثم إعادته للأمام.'
+          ],
+          safety: 'تجنب تقوس أسفل الظهر عبر شد عضلات البطن طوال المجموعة.',
+          mistakes: [
+            'دفع الرأس للأمام بقوة بعد مرور البار أو قوس مفرط في الظهر.'
+          ]
+        },
+        {
+          id: 'lateral-raise',
+          muscleKey: 'shoulders',
+          nameAr: 'رفرفة جانبية بالدمبل',
+          nameEn: 'Dumbbell Lateral Raise',
+          equipment: 'دمبل',
+          setsReps: '4 مجموعات × 12 - 15 عدة',
+          tempo: 'إيقاع: رفع 2 ثانية • نزول 3 ثوانٍ',
+          motionType: 'raise-lateral',
+          primaryMuscle: 'الكتف الجانبي (Lateral Deltoid)',
+          secondaryMuscles: 'أعلى الترابيس',
+          steps: [
+            'قف مع إمساك دمبل بكل جانب وثني خفيف وثابت في الكوعين.',
+            'ارفع الذراعين للجانب حتى مستوى الكتف تقريباً دون رفع الكتفين للأذن.',
+            'أنزل الوزن ببطء وتحكم للحفاظ على التوتر العضلي.'
+          ],
+          safety: 'اختر وزناً يتيح لك التحكم الكامل دون مرجحة الجسم.',
+          mistakes: [
+            'رفع الكتفين لأعلى بقوة أو استخدام وزن ثقيل جداً مع مرجحة.'
+          ]
+        },
+        {
+          id: 'bicep-curl',
+          muscleKey: 'biceps',
+          nameAr: 'تبادل دمبل للبايسبس',
+          nameEn: 'Alternating Dumbbell Curl',
+          equipment: 'دمبل',
+          setsReps: '3 - 4 مجموعات × 10 - 12 عدة',
+          tempo: 'إيقاع: صعود 2 ثانية • عصر • نزول 3 ثوانٍ',
+          motionType: 'curl-bicep',
+          primaryMuscle: 'العضلة ذات الرأسين (Biceps Brachii)',
+          secondaryMuscles: 'الساعد',
+          steps: [
+            'ثبّت كوعيك بجانب جذعك دون تحريكهما للأمام أو الخلف.',
+            'ارفع الدمبل لأعلى مع لف الرسغ للخارج في نهاية الصعود.',
+            'أنزل الدمبل ببطء حتى امتداد مريح مع الحفاظ على الثبات.'
+          ],
+          safety: 'لا تستخدم حركة الجذع الخلفية لرفع الوزن.',
+          mistakes: [
+            'تقديم الكوع للأمام في نهاية الحركة لتقليل الحمل عن البايسبس.'
+          ]
+        },
+        {
+          id: 'tricep-pushdown',
+          muscleKey: 'triceps',
+          nameAr: 'مد الترايسبس بالكابل',
+          nameEn: 'Cable Tricep Pushdown',
+          equipment: 'جهاز الكابل + حبل أو بار',
+          setsReps: '3 - 4 مجموعات × 10 - 15 عدة',
+          tempo: 'إيقاع: دفع للأسفل • ثبات • صعود متحكم',
+          motionType: 'pushdown-tricep',
+          primaryMuscle: 'العضلة ثلاثية الرؤوس (Triceps Brachii)',
+          secondaryMuscles: 'عضلات استقرار الكتف',
+          steps: [
+            'قف قريباً من الكابل وثبّت الكوعين بجانب الجذع.',
+            'ادفع للأسفل حتى فرد الذراعين مع فتح طرفي الحبل قليلاً في النهاية.',
+            'اسمح للوزن بالصعود ببطء حتى زاوية 90 درجة تقريباً.'
+          ],
+          safety: 'حافظ على ثبات الرسغين ولا تدع الكوعين يتحركان للأمام والخلف.',
+          mistakes: [
+            'الانحناء فوق الوزن واستخدام وزن الجسم للضغط.'
+          ]
+        },
+        {
+          id: 'plank-abs',
+          muscleKey: 'abs',
+          nameAr: 'بلانك لتقوية البطن والجذع',
+          nameEn: 'Forearm Plank',
+          equipment: 'أرضية التمرين',
+          setsReps: '3 مجموعات × 30 - 60 ثانية',
+          tempo: 'ثبات مستمر مع تنفس منتظم',
+          motionType: 'plank-hold',
+          primaryMuscle: 'عضلات البطن المستقيمة والعميقة (Core)',
+          secondaryMuscles: 'الأكتاف، المؤخرة، عضلات الظهر المثبتة',
+          steps: [
+            'ارتكز على الساعدين وأمشاط القدمين واجعل الكوعين أسفل الكتفين مباشرة.',
+            'شد عضلات البطن والمؤخرة ليصبح الجسم في خط مستقيم من الرأس للكعبين.',
+            'تنفس بهدوء وانتظام طوال مدة الثبات.'
+          ],
+          safety: 'أنهِ المجموعة فوراً إذا بدأ أسفل الظهر في الهبوط أو التقوس.',
+          mistakes: [
+            'رفع الحوض عالياً جداً أو تركه يسقط للأسفل.'
+          ]
+        },
+        {
+          id: 'leg-press',
+          muscleKey: 'quads',
+          nameAr: 'دفش الأرجل بالجهاز',
+          nameEn: 'Machine Leg Press',
+          equipment: 'جهاز الليج برس',
+          setsReps: '4 مجموعات × 8 - 12 عدة',
+          tempo: 'إيقاع: نزول 3 ثوانٍ • دفع قوي دون قفل الركبة',
+          motionType: 'leg-press',
+          primaryMuscle: 'العضلة رباعية الرؤوس (الأماميات)',
+          secondaryMuscles: 'الخلفيات، المؤخرة',
+          steps: [
+            'ضع القدمين بعرض الكتفين على المنصة وثبّت الظهر والمقعدة بالكامل.',
+            'أنزل المنصة بتحكم حتى زاوية مناسبة دون ارتفاع المقعدة عن الوسادة.',
+            'ادفع المنصة للأعلى مع إبقاء ثني بسيط في الركبة عند القمة.'
+          ],
+          safety: 'لا تقفل الركبتين بقوة في الأعلى ولا تسمح بانقلاب الحوض للخلف.',
+          mistakes: [
+            'إنزال المنصة بشكل مفرط يرفع المقعدة عن البنش ويضغط على أسفل الظهر.'
+          ]
+        },
+        {
+          id: 'romanian-deadlift',
+          muscleKey: 'hamstrings',
+          nameAr: 'رفعة رومانية للخلفيات',
+          nameEn: 'Romanian Deadlift (RDL)',
+          equipment: 'بار حديدي أو دمبل',
+          setsReps: '3 - 4 مجموعات × 8 - 12 عدة',
+          tempo: 'إيقاع: دفع الحوض للخلف 3 ثوانٍ • صعود بالخلفيات',
+          motionType: 'hinge-rdl',
+          primaryMuscle: 'العضلات الخلفية للفخذ (Hamstrings)',
+          secondaryMuscles: 'المؤخرة، عضلات أسفل الظهر المثبتة',
+          steps: [
+            'قف والقدمين بعرض الكتفين مع ثني خفيف وثابت في الركبتين.',
+            'ادفع الحوض للخلف مع إبقاء البار قريباً من الفخذين والظهر مستقيماً.',
+            'توقف عند الشعور بتمدد واضح في الخلفيات ثم ادفع الحوض للأمام للعودة.'
+          ],
+          safety: 'حافظ على استقامة العمود الفقري ولا تحوّل الحركة إلى انحناء من الظهر.',
+          mistakes: [
+            'تقوس الظهر أو إبعاد البار بعيداً عن الساقين.'
+          ]
+        },
+        {
+          id: 'standing-calf-raise',
+          muscleKey: 'calves',
+          nameAr: 'رفع السمانة وقوفاً',
+          nameEn: 'Standing Calf Raise',
+          equipment: 'جهاز السمانة أو درجة ثابتة',
+          setsReps: '4 مجموعات × 12 - 15 عدة',
+          tempo: 'إيقاع: تمدد 2 ثانية • صعود 1 ثانية • ثبات 1 ثانية',
+          motionType: 'calf-raise',
+          primaryMuscle: 'عضلة السمانة (Gastrocnemius & Soleus)',
+          secondaryMuscles: 'عضلات القدم المثبتة',
+          steps: [
+            'ضع مقدمة القدمين على حافة الدرجة أو الجهاز مع ترك الكعبين حرين.',
+            'أنزل الكعبين ببطء لتمدد السمانة ثم اصعد لأقصى ارتفاع على مشط القدم.',
+            'اثبت ثانية واحدة في القمة قبل النزول المتحكم.'
+          ],
+          safety: 'حافظ على توازنك وثبات الركبتين دون ارتداد سريع في الأسفل.',
+          mistakes: [
+            'الاعتماد على الارتداد السريع أو عدم إكمال المدى الحركي.'
+          ]
+        }
+      ];
+
+      const SPLITS = {
+        ppl: {
+          id: 'ppl',
+          name: 'بوش بول ليج',
+          subtitle: 'نظام دفع وسحب وأرجل مناسب لتوزيع الحمل العضلي والتعافي خلال الأسبوع.',
+          days: [
+            {
+              day: 'اليوم 1 — بوش (Push)',
+              focus: 'الصدر • الأكتاف • الترايسبس',
+              items: [
+                { ex: 'بنش برس بالبار المستوي', sets: 4, reps: '6-10' },
+                { ex: 'ضغط دمبل بنش مائل', sets: 3, reps: '8-12' },
+                { ex: 'ضغط كتف أمامي بالبار', sets: 3, reps: '8-10' },
+                { ex: 'رفرفة جانبية بالدمبل', sets: 4, reps: '12-15' },
+                { ex: 'مد الترايسبس بالكابل', sets: 3, reps: '10-15' }
+              ]
+            },
+            {
+              day: 'اليوم 2 — بول (Pull)',
+              focus: 'الظهر • البايسبس • الخلفية للكتف',
+              items: [
+                { ex: 'سحب أمامي عريض بالكابل', sets: 4, reps: '8-12' },
+                { ex: 'تجديف بالبار مع انحناء الجذع', sets: 4, reps: '6-10' },
+                { ex: 'تبادل دمبل للبايسبس', sets: 3, reps: '10-12' },
+                { ex: 'بلانك لتقوية البطن والجذع', sets: 3, reps: '45ث' }
+              ]
+            },
+            {
+              day: 'اليوم 3 — ليج (Legs)',
+              focus: 'الأماميات • الخلفيات • السمانة',
+              items: [
+                { ex: 'دفش الأرجل بالجهاز', sets: 4, reps: '8-12' },
+                { ex: 'رفعة رومانية للخلفيات', sets: 3, reps: '8-12' },
+                { ex: 'رفع السمانة وقوفاً', sets: 4, reps: '12-15' }
+              ]
+            }
+          ]
+        },
+        upper_lower: {
+          id: 'upper_lower',
+          name: 'أبر ولور',
+          subtitle: '4 أيام أسبوعياً: يومان للجزء العلوي ويومان للجزء السفلي مع توازن مثالي.',
+          days: [
+            {
+              day: 'اليوم 1 — أبر A',
+              focus: 'الجزء العلوي (تركيز ضغط)',
+              items: [
+                { ex: 'بنش برس بالبار المستوي', sets: 4, reps: '6-8' },
+                { ex: 'سحب أمامي عريض بالكابل', sets: 4, reps: '8-12' },
+                { ex: 'ضغط كتف أمامي بالبار', sets: 3, reps: '8-10' },
+                { ex: 'مد الترايسبس بالكابل', sets: 3, reps: '10-12' }
+              ]
+            },
+            {
+              day: 'اليوم 2 — لور A',
+              focus: 'الجزء السفلي والبطن',
+              items: [
+                { ex: 'دفش الأرجل بالجهاز', sets: 4, reps: '8-10' },
+                { ex: 'رفعة رومانية للخلفيات', sets: 3, reps: '8-12' },
+                { ex: 'رفع السمانة وقوفاً', sets: 4, reps: '12-15' },
+                { ex: 'بلانك لتقوية البطن والجذع', sets: 3, reps: '45ث' }
+              ]
+            },
+            {
+              day: 'اليوم 3 — أبر B',
+              focus: 'الجزء العلوي (تركيز سحب وتفاصيل)',
+              items: [
+                { ex: 'تجديف بالبار مع انحناء الجذع', sets: 4, reps: '8-10' },
+                { ex: 'ضغط دمبل بنش مائل', sets: 3, reps: '8-12' },
+                { ex: 'رفرفة جانبية بالدمبل', sets: 4, reps: '12-15' },
+                { ex: 'تبادل دمبل للبايسبس', sets: 3, reps: '10-12' }
+              ]
+            },
+            {
+              day: 'اليوم 4 — لور B',
+              focus: 'الجزء السفلي (حجم وتحمل)',
+              items: [
+                { ex: 'رفعة رومانية للخلفيات', sets: 4, reps: '8-12' },
+                { ex: 'دفش الأرجل بالجهاز', sets: 3, reps: '10-15' },
+                { ex: 'رفع السمانة وقوفاً', sets: 4, reps: '15' }
+              ]
+            }
+          ]
+        },
+        arnold: {
+          id: 'arnold',
+          name: 'أرنولد',
+          subtitle: 'نظام كلاسيكي يجمع الصدر مع الظهر في يوم والأكتاف والذراعين في يوم ثم الأرجل.',
+          days: [
+            {
+              day: 'اليوم 1 — صدر وظهر',
+              focus: 'سوبر سيت أو تناوب منضبط',
+              items: [
+                { ex: 'بنش برس بالبار المستوي', sets: 4, reps: '8-10' },
+                { ex: 'تجديف بالبار مع انحناء الجذع', sets: 4, reps: '8-10' },
+                { ex: 'تفتيح دمبل على البنش', sets: 3, reps: '12-15' },
+                { ex: 'سحب أمامي عريض بالكابل', sets: 3, reps: '10-12' }
+              ]
+            },
+            {
+              day: 'اليوم 2 — أكتاف وذراعين',
+              focus: 'أكتاف • بايسبس • ترايسبس',
+              items: [
+                { ex: 'ضغط كتف أمامي بالبار', sets: 4, reps: '8-10' },
+                { ex: 'رفرفة جانبية بالدمبل', sets: 4, reps: '12-15' },
+                { ex: 'تبادل دمبل للبايسبس', sets: 4, reps: '10-12' },
+                { ex: 'مد الترايسبس بالكابل', sets: 4, reps: '10-15' }
+              ]
+            },
+            {
+              day: 'اليوم 3 — أرجل وبطن',
+              focus: 'أماميات • خلفيات • سمانة • بطن',
+              items: [
+                { ex: 'دفش الأرجل بالجهاز', sets: 4, reps: '8-12' },
+                { ex: 'رفعة رومانية للخلفيات', sets: 4, reps: '8-12' },
+                { ex: 'رفع السمانة وقوفاً', sets: 4, reps: '12-15' },
+                { ex: 'بلانك لتقوية البطن والجذع', sets: 3, reps: '45ث' }
+              ]
+            }
+          ]
+        },
+        full_body: {
+          id: 'full_body',
+          name: 'فل بادي',
+          subtitle: '3 أيام أسبوعياً لتمرين الجسم بالكامل بكفاءة عالية للمبتدئين أو أصحاب الجداول المزدحمة.',
+          days: [
+            {
+              day: 'اليوم 1 — فل بادي A',
+              focus: 'حركات أساسية شاملة',
+              items: [
+                { ex: 'بنش برس بالبار المستوي', sets: 3, reps: '8-10' },
+                { ex: 'سحب أمامي عريض بالكابل', sets: 3, reps: '8-12' },
+                { ex: 'دفش الأرجل بالجهاز', sets: 3, reps: '10-12' },
+                { ex: 'بلانك لتقوية البطن والجذع', sets: 3, reps: '40ث' }
+              ]
+            },
+            {
+              day: 'اليوم 2 — فل بادي B',
+              focus: 'توازن علوي وسفلي',
+              items: [
+                { ex: 'ضغط كتف أمامي بالبار', sets: 3, reps: '8-10' },
+                { ex: 'تجديف بالبار مع انحناء الجذع', sets: 3, reps: '8-10' },
+                { ex: 'رفعة رومانية للخلفيات', sets: 3, reps: '8-12' },
+                { ex: 'رفع السمانة وقوفاً', sets: 3, reps: '12-15' }
+              ]
+            },
+            {
+              day: 'اليوم 3 — فل بادي C',
+              focus: 'إتقان وتكرارات متوسطة',
+              items: [
+                { ex: 'ضغط دمبل بنش مائل', sets: 3, reps: '10-12' },
+                { ex: 'رفرفة جانبية بالدمبل', sets: 3, reps: '12-15' },
+                { ex: 'تبادل دمبل للبايسبس', sets: 3, reps: '10-12' },
+                { ex: 'مد الترايسبس بالكابل', sets: 3, reps: '10-15' }
+              ]
+            }
+          ]
+        }
+      };
+
+      // ---------------------------------------------------------------------
+      // APPLICATION STATE, AUTOMATIC ACHIEVEMENTS & THREE.JS TRACKER
+      // ---------------------------------------------------------------------
+      const STORAGE_KEY = 'pro_fit_splits_completed_v2';
+      const ACHIEVEMENTS_KEY = 'pro_fit_auto_achievements_v1';
+      let selectedMuscleKey = 'all';
+      let searchQuery = '';
+      let openExplanationId = null;
+      let activeSplitId = 'ppl';
+      let calcGoal = 'maintain';
+      let completedDays = loadCompletedDays();
+      let progressState = loadProgressState();
+      let confirmResetPending = false;
+
+      // Active 3D simulation state so only one Three.js loop runs at a time
+      let active3DCleanup = null;
+
+      function getTodayKey() {
+        const now = new Date();
+        const y = now.getFullYear();
+        const m = String(now.getMonth() + 1).padStart(2, '0');
+        const d = String(now.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+      }
+
+      function getYesterdayKey() {
+        const dt = new Date(Date.now() - 86400000);
+        const y = dt.getFullYear();
+        const m = String(dt.getMonth() + 1).padStart(2, '0');
+        const d = String(dt.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+      }
+
+      function createDefaultProgressState() {
+        return {
+          explainedIds: [],
+          macroCalcs: 0,
+          bonusXp: 0,
+          streak: 0,
+          lastActiveDate: '',
+          unlockedBadges: []
+        };
+      }
+
+      function loadProgressState() {
+        try {
+          const raw = localStorage.getItem(ACHIEVEMENTS_KEY);
+          if (!raw) return createDefaultProgressState();
+          const parsed = JSON.parse(raw);
+          return {
+            explainedIds: Array.isArray(parsed.explainedIds) ? parsed.explainedIds : [],
+            macroCalcs: Number(parsed.macroCalcs) || 0,
+            bonusXp: Number(parsed.bonusXp) || 0,
+            streak: Number(parsed.streak) || 0,
+            lastActiveDate: typeof parsed.lastActiveDate === 'string' ? parsed.lastActiveDate : '',
+            unlockedBadges: Array.isArray(parsed.unlockedBadges) ? parsed.unlockedBadges : []
+          };
+        } catch (_err) {
+          return createDefaultProgressState();
+        }
+      }
+
+      function saveProgressState() {
+        try {
+          localStorage.setItem(ACHIEVEMENTS_KEY, JSON.stringify(progressState));
+        } catch (_err) {
+          // Ignore storage restrictions
+        }
+      }
+
+      function getTotalCompletedSplitDays() {
+        return Object.values(completedDays).reduce((sum, arr) => sum + (Array.isArray(arr) ? arr.length : 0), 0);
+      }
+
+      function getComputedXp() {
+        const splitXp = getTotalCompletedSplitDays() * 120;
+        const studyXp = progressState.explainedIds.length * 40;
+        const macroXp = Math.min(progressState.macroCalcs, 5) * 30;
+        return splitXp + studyXp + macroXp + (Number(progressState.bonusXp) || 0);
+      }
+
+      function getLevelFromXp(xp) {
+        return Math.max(1, Math.floor(xp / 200) + 1);
+      }
+
+      const BADGE_DEFS = [
+        { id: 'first_explain', title: 'أول شرح 3D', xp: 35, check: (s) => s.explainedIds.length >= 1 },
+        { id: 'five_explained', title: 'إتقان 5 تمارين', xp: 80, check: (s) => s.explainedIds.length >= 5 },
+        { id: 'first_day', title: 'أول يوم منجز', xp: 60, check: (s) => s.totalSplitDays >= 1 },
+        { id: 'week_consistency', title: 'استمرارية الأسبوع', xp: 140, check: (s) => s.totalSplitDays >= 7 || s.streak >= 3 },
+        { id: 'macro_ready', title: 'جاهز بالماكروز', xp: 45, check: (s) => s.macroCalcs >= 1 }
+      ];
+
+      function showAchievementToast(badge) {
+        const container = document.getElementById('achievementToastContainer');
+        if (!container) return;
+        const toast = document.createElement('div');
+        toast.className = 'toast-pop pointer-events-auto flex items-center gap-3 rounded-2xl border border-brandYellow bg-brandCard px-4 py-3 shadow-2xl';
+        toast.innerHTML = `
+          <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brandYellow text-brandBlack">
+            <svg viewBox="0 0 24 24" class="h-5 w-5 fill-current"><path d="m12 2 2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z"/></svg>
+          </span>
+          <div class="min-w-0">
+            <div class="text-[11px] font-extrabold text-brandYellow">إنجاز جديد (+${badge.xp} XP)</div>
+            <div class="text-xs font-black text-white truncate">${badge.title}</div>
+          </div>
+        `;
+        container.appendChild(toast);
+        setTimeout(() => {
+          toast.classList.add('opacity-0', 'transition-opacity', 'duration-300');
+          setTimeout(() => toast.remove(), 320);
+        }, 3200);
+      }
+
+      function recordActivityAndEvaluateBadges(opts) {
+        const options = opts || {};
+        const today = getTodayKey();
+        const yesterday = getYesterdayKey();
+
+        if (options.touchStreak) {
+          if (progressState.lastActiveDate !== today) {
+            if (progressState.lastActiveDate === yesterday) {
+              progressState.streak = (Number(progressState.streak) || 0) + 1;
+            } else {
+              progressState.streak = Math.max(1, (Number(progressState.streak) || 0) + (progressState.lastActiveDate ? 0 : 1));
+            }
+            progressState.lastActiveDate = today;
+          }
+        }
+
+        const snapshot = {
+          explainedIds: progressState.explainedIds,
+          macroCalcs: progressState.macroCalcs,
+          totalSplitDays: getTotalCompletedSplitDays(),
+          streak: progressState.streak
+        };
+
+        let newlyUnlocked = false;
+        BADGE_DEFS.forEach((badge) => {
+          const already = progressState.unlockedBadges.includes(badge.id);
+          if (!already && badge.check(snapshot)) {
+            progressState.unlockedBadges.push(badge.id);
+            progressState.bonusXp = (Number(progressState.bonusXp) || 0) + badge.xp;
+            newlyUnlocked = true;
+            showAchievementToast(badge);
+          }
+        });
+
+        saveProgressState();
+        renderAchievementsStrip();
+        if (newlyUnlocked) {
+          renderAchievementsStrip();
+        }
+      }
+
+      function renderAchievementsStrip() {
+        const strip = document.getElementById('achievementsStrip');
+        if (!strip) return;
+
+        const xp = getComputedXp();
+        const level = getLevelFromXp(xp);
+        const xpInLevel = xp % 200;
+        const pct = Math.round((xpInLevel / 200) * 100);
+        const splitDays = getTotalCompletedSplitDays();
+        const studiedCount = progressState.explainedIds.length;
+        const unlockedCount = progressState.unlockedBadges.length;
+
+        strip.innerHTML = `
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div class="flex flex-wrap items-center gap-3">
+              <span class="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-brandYellow text-brandBlack shadow-md">
+                <svg viewBox="0 0 24 24" class="h-6 w-6 fill-none stroke-current" stroke-width="2.3"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+              </span>
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="text-sm font-black text-white">المستوى ${level}</span>
+                  <span class="rounded-full bg-brandYellow/15 border border-brandYellow/35 px-2.5 py-0.5 text-[11px] font-black text-brandYellow">${xp} XP</span>
+                </div>
+                <div class="mt-1.5 h-2 w-44 sm:w-56 overflow-hidden rounded-full bg-brandBlack border border-zinc-800">
+                  <div class="h-full rounded-full bg-brandYellow transition-all duration-300" style="width:${pct}%"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2 text-xs font-extrabold">
+              <span class="inline-flex items-center gap-1.5 rounded-xl border border-zinc-800 bg-brandBlack px-3 py-1.5 text-zinc-200">
+                <svg viewBox="0 0 24 24" class="h-4 w-4 text-brandYellow fill-none stroke-current" stroke-width="2.2"><path d="M12 3c2.5 3.5 6 5.5 6 10a6 6 0 0 1-12 0c0-2.5 1.5-4.5 3-6-.2 2 .8 3 2 3 0-3 1-5.5 1-7z"/></svg>
+                <span>سلسلة: ${progressState.streak} يوم</span>
+              </span>
+              <span class="inline-flex items-center gap-1.5 rounded-xl border border-zinc-800 bg-brandBlack px-3 py-1.5 text-zinc-200">
+                <svg viewBox="0 0 24 24" class="h-4 w-4 text-brandYellow fill-none stroke-current" stroke-width="2.2"><path d="M20 6 9 17l-5-5"/></svg>
+                <span>أيام منجزة: ${splitDays}</span>
+              </span>
+              <span class="inline-flex items-center gap-1.5 rounded-xl border border-zinc-800 bg-brandBlack px-3 py-1.5 text-zinc-200">
+                <svg viewBox="0 0 24 24" class="h-4 w-4 text-brandYellow fill-none stroke-current" stroke-width="2.2"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                <span>تمارين مشروحة: ${studiedCount}</span>
+              </span>
+              <span class="inline-flex items-center gap-1.5 rounded-xl border border-brandYellow/30 bg-brandYellow/10 px-3 py-1.5 text-brandYellow">
+                <svg viewBox="0 0 24 24" class="h-4 w-4 fill-current"><path d="m12 2 2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z"/></svg>
+                <span>شارات: ${unlockedCount}/${BADGE_DEFS.length}</span>
+              </span>
+            </div>
+
+            <div class="flex items-center gap-2">
+              ${
+                confirmResetPending
+                  ? `
+                    <button id="confirmResetProgressBtn" type="button" class="cursor-pointer rounded-xl bg-red-600 px-3 py-1.5 text-xs font-black text-white hover:bg-red-500 transition">تأكيد التصفير</button>
+                    <button id="cancelResetProgressBtn" type="button" class="cursor-pointer rounded-xl border border-zinc-700 bg-brandSurface px-3 py-1.5 text-xs font-bold text-zinc-300 hover:text-white transition">إلغاء</button>
+                  `
+                  : `
+                    <button id="resetProgressBtn" type="button" class="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-zinc-700 bg-brandSurface px-3 py-1.5 text-xs font-bold text-zinc-300 hover:border-red-400 hover:text-red-400 transition">
+                      <svg viewBox="0 0 24 24" class="h-3.5 w-3.5 fill-none stroke-current" stroke-width="2.2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+                      <span>تصفير التقدم</span>
+                    </button>
+                  `
+              }
+            </div>
+          </div>
+
+          <div class="mt-3 pt-3 border-t border-zinc-800/80 flex flex-wrap gap-1.5">
+            ${BADGE_DEFS.map((b) => {
+              const unlocked = progressState.unlockedBadges.includes(b.id);
+              return `
+                <span class="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-[11px] font-extrabold ${
+                  unlocked
+                    ? 'bg-brandYellow text-brandBlack'
+                    : 'border border-zinc-800 bg-brandBlack/70 text-zinc-500'
+                }">
+                  <svg viewBox="0 0 24 24" class="h-3.5 w-3.5 ${unlocked ? 'fill-current' : 'fill-none stroke-current'}" stroke-width="2.2"><path d="m12 2 2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z"/></svg>
+                  <span>${b.title}</span>
+                </span>
+              `;
+            }).join('')}
+          </div>
+        `;
+
+        const resetBtn = document.getElementById('resetProgressBtn');
+        if (resetBtn) {
+          resetBtn.addEventListener('click', () => {
+            confirmResetPending = true;
+            renderAchievementsStrip();
+          });
+        }
+        const cancelBtn = document.getElementById('cancelResetProgressBtn');
+        if (cancelBtn) {
+          cancelBtn.addEventListener('click', () => {
+            confirmResetPending = false;
+            renderAchievementsStrip();
+          });
+        }
+        const confirmBtn = document.getElementById('confirmResetProgressBtn');
+        if (confirmBtn) {
+          confirmBtn.addEventListener('click', () => {
+            completedDays = {};
+            saveCompletedDays();
+            progressState = createDefaultProgressState();
+            saveProgressState();
+            confirmResetPending = false;
+            renderAchievementsStrip();
+            renderSplitSchedule();
+          });
+        }
+      }
+
+      function loadCompletedDays() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          return raw ? JSON.parse(raw) : {};
+        } catch (_err) {
+          return {};
+        }
+      }
+
+      function saveCompletedDays() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(completedDays));
+        } catch (_err) {
+          // Ignore storage restrictions
+        }
+      }
+
+      // ---------------------------------------------------------------------
+      // 2. COACH ANTONIOS IMAGE + STATIC MONOGRAM FALLBACK (NO UPLOAD)
+      // ---------------------------------------------------------------------
+      function initCoachSection() {
+        const img = document.getElementById('coachImg');
+        const fallback = document.getElementById('coachFallback');
+        if (!img || !fallback) return;
+
+        const fileId = '1sobvFPR6HGKVjObsaLaqHEuo8yf13Tr9';
+        const candidates = [
+          `https://drive.google.com/uc?export=view&id=${fileId}`,
+          `https://lh3.googleusercontent.com/d/${fileId}`,
+          `https://drive.google.com/thumbnail?id=${fileId}&sz=w900`
+        ];
+        let attempt = 0;
+
+        img.addEventListener('error', () => {
+          attempt += 1;
+          if (attempt < candidates.length) {
+            img.src = candidates[attempt];
+          } else {
+            img.classList.add('hidden');
+            fallback.classList.remove('hidden');
+          }
+        });
+      }
+
+      // ---------------------------------------------------------------------
+      // 3. 2D FRONT & BACK MUSCLE SELECTOR + QUICK FILTER PILLS
+      // ---------------------------------------------------------------------
+      function sync2DSelection() {
+        document.querySelectorAll('.muscle-part-2d').forEach((part) => {
+          const isActive = selectedMuscleKey !== 'all' && part.dataset.muscle === selectedMuscleKey;
+          part.setAttribute('fill', isActive ? '#FFD000' : '#3F3F46');
+          part.setAttribute('stroke', isActive ? '#FEF08A' : '#71717A');
+          part.setAttribute('stroke-width', isActive ? '1.8' : '1.2');
+        });
+
+        const badge = document.getElementById('selectedMuscleBadge');
+        if (badge) {
+          badge.textContent = MUSCLE_LABELS[selectedMuscleKey] || 'الكل';
+        }
+
+        renderMusclePills();
+      }
+
+      function selectMuscle(key, shouldScrollToList) {
+        selectedMuscleKey = key;
+        openExplanationId = null;
+        sync2DSelection();
+        renderExerciseGrid();
+
+        if (shouldScrollToList) {
+          const anchor = document.getElementById('exerciseListAnchor');
+          if (anchor && window.innerWidth < 1024) {
+            anchor.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          }
+        }
+      }
+
+      function renderMusclePills() {
+        const container = document.getElementById('musclePillsContainer');
+        if (!container) return;
+        container.innerHTML = '';
+
+        Object.entries(MUSCLE_LABELS).forEach(([key, label]) => {
+          const isActive = selectedMuscleKey === key;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `cursor-pointer rounded-xl px-3 py-1.5 text-xs font-extrabold transition ${
+            isActive
+              ? 'bg-brandYellow text-brandBlack shadow-sm'
+              : 'border border-zinc-800 bg-brandBlack text-zinc-300 hover:border-brandYellow/50 hover:text-brandYellow'
+          }`;
+          btn.textContent = label;
+          btn.addEventListener('click', () => selectMuscle(key, false));
+          container.appendChild(btn);
+        });
+      }
+
+      function init2DMaps() {
+        document.querySelectorAll('.muscle-part-2d').forEach((part) => {
+          part.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const key = part.dataset.muscle;
+            if (!key) return;
+            const nextKey = selectedMuscleKey === key ? 'all' : key;
+            selectMuscle(nextKey, true);
+          });
+        });
+      }
+
+      // ---------------------------------------------------------------------
+      // 4. THREE.JS 3D EXERCISE MOTION FIGURE (WITH SAFE 2D CANVAS FALLBACK)
+      // ---------------------------------------------------------------------
+      function destroyActive3D() {
+        if (typeof active3DCleanup === 'function') {
+          try {
+            active3DCleanup();
+          } catch (_err) {
+            // Ignore cleanup issues
+          }
+        }
+        active3DCleanup = null;
+      }
+
+      function mountThreeExerciseMotion(containerEl, ex) {
+        if (!containerEl) return;
+        containerEl.innerHTML = '';
+
+        const width = Math.max(220, containerEl.clientWidth || 300);
+        const height = 190;
+
+        // Safe fallback if Three.js CDN failed to load
+        if (typeof window.THREE === 'undefined' || !window.THREE.WebGLRenderer) {
+          const fallbackCanvas = document.createElement('canvas');
+          fallbackCanvas.width = width;
+          fallbackCanvas.height = height;
+          fallbackCanvas.className = 'w-full h-full block';
+          containerEl.appendChild(fallbackCanvas);
+
+          const ctx = fallbackCanvas.getContext('2d');
+          let rafId = 0;
+          let t = 0;
+
+          const draw2DFallback = () => {
+            t += 0.04;
+            const phase = (Math.sin(t) + 1) * 0.5;
+            ctx.clearRect(0, 0, width, height);
+            ctx.fillStyle = '#0B0B0F';
+            ctx.fillRect(0, 0, width, height);
+
+            // Floor line
+            ctx.strokeStyle = '#27272A';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(20, height - 24);
+            ctx.lineTo(width - 20, height - 24);
+            ctx.stroke();
+
+            // Stylized athlete figure
+            const cx = width * 0.5;
+            const liftOffset = phase * 18;
+            ctx.strokeStyle = '#E4E4E7';
+            ctx.lineWidth = 5;
+            ctx.lineCap = 'round';
+
+            // Head
+            ctx.beginPath();
+            ctx.arc(cx, 44, 11, 0, Math.PI * 2);
+            ctx.stroke();
+
+            // Torso
+            ctx.beginPath();
+            ctx.moveTo(cx, 56);
+            ctx.lineTo(cx, 108);
+            ctx.stroke();
+
+            // Legs
+            ctx.beginPath();
+            ctx.moveTo(cx, 108);
+            ctx.lineTo(cx - 18, height - 24);
+            ctx.moveTo(cx, 108);
+            ctx.lineTo(cx + 18, height - 24);
+            ctx.stroke();
+
+            // Yellow highlighted active limbs/bar
+            ctx.strokeStyle = '#FFD000';
+            ctx.lineWidth = 5;
+            ctx.beginPath();
+            ctx.moveTo(cx - 26, 76 - liftOffset);
+            ctx.lineTo(cx + 26, 76 - liftOffset);
+            ctx.stroke();
+
+            rafId = requestAnimationFrame(draw2DFallback);
+          };
+
+          draw2DFallback();
+          active3DCleanup = () => cancelAnimationFrame(rafId);
+          return;
+        }
+
+        try {
+          const THREE = window.THREE;
+          const scene = new THREE.Scene();
+          scene.background = new THREE.Color(0x0b0b0f);
+
+          const camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 100);
+          camera.position.set(0, 1.35, 3.8);
+          camera.lookAt(0, 1.05, 0);
+
+          const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
+          renderer.setSize(width, height);
+          renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+          containerEl.appendChild(renderer.domElement);
+
+          // Lights
+          const ambient = new THREE.AmbientLight(0xffffff, 0.65);
+          scene.add(ambient);
+
+          const keyLight = new THREE.DirectionalLight(0xffd000, 1.15);
+          keyLight.position.set(2.5, 4, 3);
+          scene.add(keyLight);
+
+          const rimLight = new THREE.DirectionalLight(0x93c5fd, 0.45);
+          rimLight.position.set(-2.5, 2, -2);
+          scene.add(rimLight);
+
+          // Gym Floor Grid
+          const grid = new THREE.GridHelper(5, 10, 0x3f3f46, 0x1c1c22);
+          grid.position.y = 0;
+          scene.add(grid);
+
+          // Athlete 3D Rig
+          const bodyMat = new THREE.MeshStandardMaterial({ color: 0x3f3f46, roughness: 0.45, metalness: 0.15 });
+          const highlightMat = new THREE.MeshStandardMaterial({ color: 0xffd000, roughness: 0.35, metalness: 0.25 });
+          const skinMat = new THREE.MeshStandardMaterial({ color: 0xd4d4d8, roughness: 0.5 });
+
+          const rig = new THREE.Group();
+          scene.add(rig);
+
+          const isChestActive = ex.muscleKey === 'chest';
+          const isBackActive = ex.muscleKey === 'back';
+          const isShoulderActive = ex.muscleKey === 'shoulders';
+          const isArmActive = ex.muscleKey === 'biceps' || ex.muscleKey === 'triceps';
+          const isAbsActive = ex.muscleKey === 'abs';
+          const isLegActive = ex.muscleKey === 'quads' || ex.muscleKey === 'hamstrings' || ex.muscleKey === 'calves';
+
+          // Head
+          const head = new THREE.Mesh(new THREE.SphereGeometry(0.16, 20, 20), skinMat);
+          head.position.set(0, 1.72, 0);
+          rig.add(head);
+
+          // Torso / Chest / Back
+          const torso = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.24, 0.19, 0.56, 20),
+            isChestActive || isBackActive ? highlightMat : bodyMat
+          );
+          torso.position.set(0, 1.32, 0);
+          rig.add(torso);
+
+          // Abs Core Ring
+          const core = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.195, 0.18, 0.22, 20),
+            isAbsActive ? highlightMat : bodyMat
+          );
+          core.position.set(0, 1.02, 0);
+          rig.add(core);
+
+          // Left & Right Arms
+          const leftArm = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.065, 0.055, 0.48, 14),
+            isArmActive || isShoulderActive ? highlightMat : bodyMat
+          );
+          leftArm.position.set(-0.34, 1.32, 0);
+          rig.add(leftArm);
+
+          const rightArm = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.065, 0.055, 0.48, 14),
+            isArmActive || isShoulderActive ? highlightMat : bodyMat
+          );
+          rightArm.position.set(0.34, 1.32, 0);
+          rig.add(rightArm);
+
+          // Barbell / Weight Prop
+          const bar = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.025, 0.025, 1.25, 12),
+            highlightMat
+          );
+          bar.rotation.z = Math.PI / 2;
+          bar.position.set(0, 1.15, 0.25);
+          rig.add(bar);
+
+          // Left & Right Legs
+          const leftLeg = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.085, 0.065, 0.86, 16),
+            isLegActive ? highlightMat : bodyMat
+          );
+          leftLeg.position.set(-0.14, 0.43, 0);
+          rig.add(leftLeg);
+
+          const rightLeg = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.085, 0.065, 0.86, 16),
+            isLegActive ? highlightMat : bodyMat
+          );
+          rightLeg.position.set(0.14, 0.43, 0);
+          rig.add(rightLeg);
+
+          let animId = 0;
+          const clock = new THREE.Clock();
+
+          const animate3D = () => {
+            animId = requestAnimationFrame(animate3D);
+            const elapsed = clock.getElapsedTime();
+            const wave = (Math.sin(elapsed * 2.6) + 1) * 0.5; // 0..1 smooth cycle
+
+            // Subtle idle camera sway
+            camera.position.x = Math.sin(elapsed * 0.65) * 0.65;
+            camera.lookAt(0, 1.05, 0);
+
+            // Motion patterns tailored to exercise category
+            if (ex.motionType === 'press-overhead' || ex.motionType === 'raise-lateral') {
+              const armAngle = -0.3 - wave * 1.9;
+              leftArm.rotation.z = -armAngle;
+              rightArm.rotation.z = armAngle;
+              bar.position.set(0, 1.35 + wave * 0.58, 0.16);
+            } else if (ex.motionType === 'press-horizontal' || ex.motionType === 'press-incline' || ex.motionType === 'fly-arc') {
+              const reach = wave * 0.35;
+              leftArm.rotation.x = -0.7 - reach;
+              rightArm.rotation.x = -0.7 - reach;
+              bar.position.set(0, 1.25 + reach * 0.4, 0.32 + reach * 0.35);
+            } else if (ex.motionType === 'pull-down' || ex.motionType === 'row-hinge') {
+              rig.rotation.x = 0.28;
+              bar.position.set(0, 1.22 - wave * 0.22, 0.35 - wave * 0.18);
+              leftArm.rotation.x = -0.45 - wave * 0.55;
+              rightArm.rotation.x = -0.45 - wave * 0.55;
+            } else if (ex.motionType === 'curl-bicep' || ex.motionType === 'pushdown-tricep') {
+              leftArm.rotation.x = -0.25 - wave * 1.05;
+              rightArm.rotation.x = -0.25 - wave * 1.05;
+              bar.position.set(0, 1.05 + wave * 0.35, 0.38);
+            } else if (ex.motionType === 'plank-hold') {
+              rig.rotation.x = Math.PI / 2.25;
+              rig.position.y = 0.28;
+              bar.visible = false;
+            } else if (ex.motionType === 'hinge-rdl') {
+              rig.rotation.x = wave * 0.55;
+              bar.position.set(0, 1.05 - wave * 0.45, 0.32);
+            } else {
+              // Leg press / calf raise
+              const kneeDip = wave * 0.22;
+              rig.position.y = -kneeDip;
+              leftLeg.rotation.x = -wave * 0.55;
+              rightLeg.rotation.x = -wave * 0.55;
+              bar.visible = false;
+            }
+
+            renderer.render(scene, camera);
+          };
+
+          animate3D();
+
+          active3DCleanup = () => {
+            cancelAnimationFrame(animId);
+            renderer.dispose();
+          };
+        } catch (_err) {
+          // If WebGL context fails, show simple 2D canvas fallback
+          containerEl.innerHTML = `<div class="flex h-full w-full items-center justify-center text-xs font-bold text-zinc-400 p-4 text-center">محاكاة الحركة متاحة في وصف الخطوات أدناه.</div>`;
+        }
+      }
+
+      // ---------------------------------------------------------------------
+      // 5. EXERCISE CARDS + PER-CARD "الشرح" EXPANDABLE PANEL
+      // ---------------------------------------------------------------------
+      function getThumbSvg(ex) {
+        const map = {
+          chest: `<svg viewBox="0 0 80 42" class="w-full h-10"><rect x="10" y="28" width="60" height="3.5" rx="1.7" fill="#3F3F46"/><rect x="8" y="13" width="64" height="3.5" rx="1.7" fill="#FFD000"/><circle cx="10" cy="15" r="5" fill="#EAB308"/><circle cx="70" cy="15" r="5" fill="#EAB308"/><ellipse cx="40" cy="23" rx="13" ry="3.5" fill="#FFD000"/></svg>`,
+          back: `<svg viewBox="0 0 80 42" class="w-full h-10"><line x1="40" y1="4" x2="40" y2="15" stroke="#A1A1AA" stroke-width="2.2"/><rect x="18" y="15" width="44" height="3.5" rx="1.7" fill="#FFD000"/><circle cx="40" cy="23" r="4.2" fill="#E4E4E7"/><path d="M30 29h20l-3 10h-14z" fill="#FFD000"/></svg>`,
+          shoulders: `<svg viewBox="0 0 80 42" class="w-full h-10"><circle cx="40" cy="13" r="4.2" fill="#E4E4E7"/><rect x="33" y="19" width="14" height="14" rx="3.5" fill="#27272A" stroke="#FFD000" stroke-width="1.4"/><circle cx="20" cy="11" r="4.2" fill="#FFD000"/><circle cx="60" cy="11" r="4.2" fill="#FFD000"/></svg>`,
+          biceps: `<svg viewBox="0 0 80 42" class="w-full h-10"><circle cx="40" cy="10" r="4.2" fill="#E4E4E7"/><rect x="34" y="16" width="12" height="16" rx="3" fill="#27272A"/><path d="M34 19c-6 2-8 7-3.5 11M46 19c6 2 8 7 3.5 11" fill="none" stroke="#FFD000" stroke-width="3" stroke-linecap="round"/></svg>`,
+          triceps: `<svg viewBox="0 0 80 42" class="w-full h-10"><line x1="40" y1="4" x2="40" y2="18" stroke="#A1A1AA" stroke-width="2"/><rect x="34" y="18" width="12" height="14" rx="3" fill="#27272A"/><path d="M34 22v9l-4.5 4.5M46 22v9l4.5 4.5" fill="none" stroke="#FFD000" stroke-width="2.8" stroke-linecap="round"/></svg>`,
+          abs: `<svg viewBox="0 0 80 42" class="w-full h-10"><rect x="12" y="33" width="56" height="3.5" rx="1.7" fill="#27272A"/><circle cx="25" cy="22" r="4.2" fill="#E4E4E7"/><path d="M27 27c7 4 17 4 25 3" fill="none" stroke="#FFD000" stroke-width="3.2" stroke-linecap="round"/></svg>`,
+          quads: `<svg viewBox="0 0 80 42" class="w-full h-10"><rect x="16" y="9" width="48" height="3.5" rx="1.7" fill="#FFD000"/><circle cx="40" cy="17" r="4.2" fill="#E4E4E7"/><path d="M33 22h14l3.5 8.5-7.5 8.5h-7l-7.5-8.5z" fill="#FFD000"/></svg>`,
+          hamstrings: `<svg viewBox="0 0 80 42" class="w-full h-10"><circle cx="52" cy="15" r="4.2" fill="#E4E4E7"/><line x1="48" y1="18" x2="30" y2="26" stroke="#FFD000" stroke-width="3.2" stroke-linecap="round"/><rect x="22" y="34" width="14" height="3.5" rx="1.5" fill="#FFD000"/></svg>`,
+          calves: `<svg viewBox="0 0 80 42" class="w-full h-10"><rect x="25" y="32" width="30" height="3.5" rx="1.7" fill="#3F3F46"/><ellipse cx="35" cy="22" rx="4.5" ry="8.5" fill="#FFD000"/><ellipse cx="45" cy="22" rx="4.5" ry="8.5" fill="#FFD000"/></svg>`
+        };
+        return map[ex.muscleKey] || map.chest;
+      }
+
+      function renderExerciseGrid() {
+        destroyActive3D();
+        const grid = document.getElementById('exerciseGrid');
+        if (!grid) return;
+
+        const q = searchQuery.trim().toLowerCase();
+        const filtered = EXERCISES.filter((ex) => {
+          const muscleMatch = selectedMuscleKey === 'all' || ex.muscleKey === selectedMuscleKey;
+          const textMatch =
+            !q ||
+            ex.nameAr.toLowerCase().includes(q) ||
+            ex.nameEn.toLowerCase().includes(q) ||
+            ex.primaryMuscle.toLowerCase().includes(q) ||
+            ex.secondaryMuscles.toLowerCase().includes(q);
+          return muscleMatch && textMatch;
+        });
+
+        grid.innerHTML = '';
+        if (!filtered.length) {
+          grid.innerHTML = `<div class="col-span-full rounded-2xl border border-zinc-800 bg-brandCard p-8 text-center text-sm text-zinc-400">لا توجد تمارين مطابقة للاختيار الحالي.</div>`;
+          return;
+        }
+
+        let openExerciseObj = null;
+
+        filtered.forEach((ex) => {
+          const isOpen = openExplanationId === ex.id;
+          if (isOpen) openExerciseObj = ex;
+
+          const card = document.createElement('div');
+          card.className = `rounded-2xl border p-4 transition flex flex-col justify-between gap-3 ${
+            isOpen
+              ? 'border-brandYellow bg-brandSurface shadow-lg sm:col-span-2'
+              : 'border-zinc-800 bg-brandCard hover:border-brandYellow/45'
+          }`;
+
+          card.innerHTML = `
+            <div>
+              <div class="mb-2.5 rounded-xl bg-brandBlack/90 border border-zinc-800/80 p-1.5 flex items-center justify-center">
+                ${getThumbSvg(ex)}
+              </div>
+              <div class="flex items-center justify-between gap-2 mb-1">
+                <span class="rounded-md bg-brandYellow/15 px-2 py-0.5 text-[11px] font-extrabold text-brandYellow">${MUSCLE_LABELS[ex.muscleKey]}</span>
+                <span class="text-[11px] text-zinc-400 font-semibold">${ex.equipment}</span>
+              </div>
+              <h3 class="text-sm sm:text-base font-black text-white leading-snug">${ex.nameAr}</h3>
+              <div class="text-[11px] font-semibold text-zinc-400 mt-0.5">${ex.nameEn}</div>
+              <p class="mt-1.5 text-xs font-bold text-zinc-300">${ex.setsReps}</p>
+            </div>
+
+            <div>
+              <button
+                type="button"
+                class="explanation-btn w-full cursor-pointer rounded-xl py-2 text-xs font-extrabold transition flex items-center justify-center gap-1.5 ${
+                  isOpen
+                    ? 'bg-brandYellow text-brandBlack'
+                    : 'border border-zinc-700 bg-brandSurface text-brandYellow hover:border-brandYellow'
+                }"
+              >
+                <svg viewBox="0 0 24 24" class="h-3.5 w-3.5 fill-none stroke-current" stroke-width="2.2"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                <span>${isOpen ? 'إخفاء الشرح' : 'الشرح'}</span>
+                <span>${isOpen ? '▴' : '▾'}</span>
+              </button>
+
+              ${
+                isOpen
+                  ? `
+                  <div class="explanation-reveal mt-3 rounded-2xl border border-zinc-800 bg-brandBlack/95 p-4 text-xs text-zinc-300">
+                    <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+                      <!-- Interactive 3D Exercise Motion Figure -->
+                      <div class="md:col-span-5">
+                        <div id="threeMotionBox-${ex.id}" class="h-[190px] w-full overflow-hidden rounded-xl border border-brandYellow/30 bg-[#0B0B0F]"></div>
+                        <div class="mt-1.5 text-center text-[11px] font-bold text-brandYellow">${ex.tempo}</div>
+                      </div>
+
+                      <!-- Muscles, Steps, Safety & Mistakes -->
+                      <div class="md:col-span-7 space-y-3">
+                        <div class="rounded-xl bg-brandSurface/80 border border-zinc-800 p-3 space-y-1">
+                          <div><span class="font-extrabold text-brandYellow">العضلة الأساسية:</span> <span class="font-bold text-white">${ex.primaryMuscle}</span></div>
+                          <div><span class="font-extrabold text-brandYellow">العضلات المساعدة:</span> <span>${ex.secondaryMuscles}</span></div>
+                        </div>
+
+                        <div>
+                          <div class="font-extrabold text-white mb-1">خطوات الأداء:</div>
+                          <ol class="space-y-1 list-decimal list-inside text-zinc-300 leading-relaxed">
+                            ${ex.steps.map((st) => `<li>${st}</li>`).join('')}
+                          </ol>
+                        </div>
+
+                        <div class="rounded-xl border border-brandYellow/25 bg-brandYellow/5 p-2.5 text-zinc-200">
+                          <span class="font-extrabold text-brandYellow">تنبيه الأمان:</span> ${ex.safety}
+                        </div>
+
+                        <div class="rounded-xl border border-red-500/25 bg-red-950/15 p-2.5">
+                          <div class="font-extrabold text-red-400 mb-1">أخطاء شائعة تجنبها:</div>
+                          <ul class="space-y-1 text-zinc-300">
+                            ${ex.mistakes.map((mk) => `<li>• ${mk}</li>`).join('')}
+                          </ul>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                `
+                  : ''
+              }
+            </div>
+          `;
+
+          card.querySelector('.explanation-btn').addEventListener('click', () => {
+            const willOpen = openExplanationId !== ex.id;
+            openExplanationId = willOpen ? ex.id : null;
+            if (willOpen && !progressState.explainedIds.includes(ex.id)) {
+              progressState.explainedIds.push(ex.id);
+              recordActivityAndEvaluateBadges({ touchStreak: true });
+            }
+            renderExerciseGrid();
+          });
+
+          grid.appendChild(card);
+        });
+
+        if (openExerciseObj) {
+          const motionContainer = document.getElementById(`threeMotionBox-${openExerciseObj.id}`);
+          mountThreeExerciseMotion(motionContainer, openExerciseObj);
+        }
+      }
+
+      // ---------------------------------------------------------------------
+      // 6. WORKOUT SPLITS WITH SAVED COMPLETION CHECKBOXES
+      // ---------------------------------------------------------------------
+      function renderSplitTabs() {
+        const container = document.getElementById('splitTabs');
+        if (!container) return;
+        container.innerHTML = '';
+
+        Object.values(SPLITS).forEach((sp) => {
+          const isActive = sp.id === activeSplitId;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `cursor-pointer rounded-2xl px-4 py-3 text-xs sm:text-sm font-black transition text-center ${
+            isActive
+              ? 'bg-brandYellow text-brandBlack shadow-lg'
+              : 'border border-zinc-800 bg-brandCard text-zinc-300 hover:border-brandYellow/50 hover:text-brandYellow'
+          }`;
+          btn.textContent = sp.name;
+          btn.addEventListener('click', () => {
+            activeSplitId = sp.id;
+            renderSplitTabs();
+            renderSplitSchedule();
+          });
+          container.appendChild(btn);
+        });
+      }
+
+      function renderSplitSchedule() {
+        const overview = document.getElementById('splitOverview');
+        const grid = document.getElementById('splitDaysGrid');
+        if (!overview || !grid) return;
+
+        const split = SPLITS[activeSplitId] || SPLITS.ppl;
+        const doneList = Array.isArray(completedDays[split.id]) ? completedDays[split.id] : [];
+
+        overview.innerHTML = `
+          <div>
+            <h3 class="text-lg font-black text-white">${split.name}</h3>
+            <p class="text-xs sm:text-sm text-zinc-400 mt-0.5">${split.subtitle}</p>
+          </div>
+          <div class="flex items-center gap-3 shrink-0">
+            <span class="rounded-xl bg-brandYellow/15 border border-brandYellow/30 px-3.5 py-2 text-xs font-extrabold text-brandYellow">
+              المنجز: ${doneList.length} / ${split.days.length} أيام
+            </span>
+            <button id="resetSplitBtn" type="button" class="cursor-pointer rounded-xl border border-zinc-700 bg-brandSurface px-3 py-2 text-xs font-bold text-zinc-300 hover:border-red-400 hover:text-red-400 transition">
+              إعادة ضبط
+            </button>
+          </div>
+        `;
+
+        const resetBtn = document.getElementById('resetSplitBtn');
+        if (resetBtn) {
+          resetBtn.addEventListener('click', () => {
+            completedDays[split.id] = [];
+            saveCompletedDays();
+            renderSplitSchedule();
+          });
+        }
+
+        grid.innerHTML = '';
+        split.days.forEach((d, idx) => {
+          const isDone = doneList.includes(idx);
+          const card = document.createElement('div');
+          card.className = `rounded-2xl border p-5 transition ${
+            isDone ? 'border-brandYellow/60 bg-brandYellow/5' : 'border-zinc-800 bg-brandCard'
+          }`;
+
+          card.innerHTML = `
+            <div class="flex items-start justify-between gap-2 mb-3">
+              <div>
+                <h4 class="text-base font-black text-white">${d.day}</h4>
+                <p class="text-xs text-zinc-400 mt-0.5">${d.focus}</p>
+              </div>
+              <label class="cursor-pointer shrink-0 inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-extrabold transition ${
+                isDone ? 'bg-brandYellow text-brandBlack' : 'border border-zinc-700 bg-brandSurface text-zinc-300'
+              }">
+                <input type="checkbox" ${isDone ? 'checked' : ''} class="day-cb accent-brandBlack cursor-pointer" />
+                <span>${isDone ? 'تم الإنجاز' : 'منجز'}</span>
+              </label>
+            </div>
+            <div class="space-y-2">
+              ${d.items
+                .map(
+                  (it) => `<div class="flex items-center justify-between text-xs sm:text-sm py-1.5 border-b border-zinc-800/70 last:border-b-0">
+                    <span class="font-bold text-zinc-200">${it.ex}</span>
+                    <span class="rounded-lg bg-brandSurface px-2.5 py-0.5 text-xs font-extrabold text-brandYellow">${it.sets} × ${it.reps}</span>
+                  </div>`
+                )
+                .join('')}
+            </div>
+          `;
+
+          const cb = card.querySelector('.day-cb');
+          if (cb) {
+            cb.addEventListener('change', () => {
+              const set = new Set(Array.isArray(completedDays[split.id]) ? completedDays[split.id] : []);
+              const adding = !set.has(idx);
+              if (adding) set.add(idx);
+              else set.delete(idx);
+              completedDays[split.id] = Array.from(set);
+              saveCompletedDays();
+              renderSplitSchedule();
+              recordActivityAndEvaluateBadges({ touchStreak: adding });
+            });
+          }
+
+          grid.appendChild(card);
+        });
+      }
+
+      // ---------------------------------------------------------------------
+      // 7. CALORIES, PROTEIN, CARBS & FATS CALCULATOR
+      // ---------------------------------------------------------------------
+      let macroCalcDebounce = null;
+      function updateCaloriesCalculator(trackAchievement) {
+        const ageEl = document.getElementById('calcAge');
+        const genEl = document.getElementById('calcGender');
+        const wEl = document.getElementById('calcWeight');
+        const hEl = document.getElementById('calcHeight');
+        const actEl = document.getElementById('calcActivity');
+        if (!ageEl || !genEl || !wEl || !hEl || !actEl) return;
+
+        const age = Math.max(14, Number(ageEl.value) || 25);
+        const gender = genEl.value === 'female' ? 'female' : 'male';
+        const weight = Math.max(35, Number(wEl.value) || 78);
+        const height = Math.max(120, Number(hEl.value) || 176);
+        const activity = Number(actEl.value) || 1.55;
+
+        const bmr = gender === 'male'
+          ? 10 * weight + 6.25 * height - 5 * age + 5
+          : 10 * weight + 6.25 * height - 5 * age - 161;
+
+        let tdee = bmr * activity;
+        if (calcGoal === 'cut') tdee -= 450;
+        if (calcGoal === 'bulk') tdee += 350;
+
+        const calories = Math.max(1200, Math.round(tdee));
+        const protein = Math.round(weight * (calcGoal === 'cut' ? 2.1 : 1.9));
+        const fats = Math.max(35, Math.round((calories * 0.25) / 9));
+        const carbs = Math.max(35, Math.round((calories - protein * 4 - fats * 9) / 4));
+
+        const bmrOut = document.getElementById('bmrValue');
+        const calOut = document.getElementById('targetCaloriesBadge');
+        const proOut = document.getElementById('targetProtein');
+        const carbOut = document.getElementById('targetCarbs');
+        const fatOut = document.getElementById('targetFats');
+
+        if (bmrOut) bmrOut.textContent = `${Math.round(bmr)} kcal`;
+        if (calOut) calOut.textContent = `${calories} kcal`;
+        if (proOut) proOut.textContent = `${protein} جم`;
+        if (carbOut) carbOut.textContent = `${carbs} جم`;
+        if (fatOut) fatOut.textContent = `${fats} جم`;
+
+        document.querySelectorAll('.goal-btn').forEach((btn) => {
+          const active = btn.dataset.goal === calcGoal;
+          btn.className = `goal-btn cursor-pointer rounded-xl py-2 text-xs font-extrabold transition ${
+            active
+              ? 'bg-brandYellow text-brandBlack'
+              : 'border border-zinc-700 bg-brandSurface text-zinc-300 hover:border-brandYellow/50'
+          }`;
+        });
+
+        if (trackAchievement) {
+          clearTimeout(macroCalcDebounce);
+          macroCalcDebounce = setTimeout(() => {
+            progressState.macroCalcs = (Number(progressState.macroCalcs) || 0) + 1;
+            recordActivityAndEvaluateBadges({ touchStreak: true });
+          }, 400);
+        }
+      }
+
+      // ---------------------------------------------------------------------
+      // 8. 3-SECTION BOTTOM NAVIGATION ACTIVE SYNC
+      // ---------------------------------------------------------------------
+      function setActiveBottomNav(key) {
+        document.querySelectorAll('.bottom-nav-link').forEach((lnk) => {
+          const active = lnk.dataset.nav === key;
+          lnk.className = active
+            ? 'bottom-nav-link flex items-center justify-center rounded-xl bg-brandYellow py-2.5 text-xs sm:text-sm font-black text-brandBlack transition'
+            : 'bottom-nav-link flex items-center justify-center rounded-xl bg-brandSurface py-2.5 text-xs sm:text-sm font-extrabold text-zinc-200 hover:text-brandYellow transition';
+        });
+      }
+
+      function initNavigation() {
+        document.querySelectorAll('.bottom-nav-link').forEach((lnk) => {
+          lnk.addEventListener('click', () => {
+            if (lnk.dataset.nav) setActiveBottomNav(lnk.dataset.nav);
+          });
+        });
+
+        document.querySelectorAll('[data-section-jump]').forEach((el) => {
+          el.addEventListener('click', () => {
+            if (el.dataset.sectionJump) setActiveBottomNav(el.dataset.sectionJump);
+          });
+        });
+
+        window.addEventListener(
+          'scroll',
+          () => {
+            const pos = window.scrollY + window.innerHeight * 0.35;
+            const splitsEl = document.getElementById('splits');
+            const coachingEl = document.getElementById('coaching');
+
+            if (splitsEl && pos >= splitsEl.offsetTop) {
+              setActiveBottomNav('splits');
+            } else if (coachingEl && pos >= coachingEl.offsetTop) {
+              setActiveBottomNav('coaching');
+            } else {
+              setActiveBottomNav('exercises');
+            }
+          },
+          { passive: true }
+        );
+      }
+
+      // ---------------------------------------------------------------------
+      // APP INITIALIZATION
+      // ---------------------------------------------------------------------
+      function initApp() {
+        try {
+          initSplash();
+          initCoachSection();
+          init2DMaps();
+          initNavigation();
+
+          const searchEl = document.getElementById('exerciseSearchInput');
+          if (searchEl) {
+            searchEl.addEventListener('input', (e) => {
+              searchQuery = e.target.value || '';
+              renderExerciseGrid();
+            });
+          }
+
+          ['calcAge', 'calcGender', 'calcWeight', 'calcHeight', 'calcActivity'].forEach((id) => {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.addEventListener('input', () => updateCaloriesCalculator(true));
+            el.addEventListener('change', () => updateCaloriesCalculator(true));
+          });
+
+          document.querySelectorAll('.goal-btn').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              calcGoal = btn.dataset.goal || 'maintain';
+              updateCaloriesCalculator(true);
+            });
+          });
+
+          renderAchievementsStrip();
+          sync2DSelection();
+          renderExerciseGrid();
+          renderSplitTabs();
+          renderSplitSchedule();
+          updateCaloriesCalculator(false);
+        } catch (err) {
+          console.error('PRO FIT initialization error:', err);
+          closeSplash();
+        }
+      }
+
+      if (document.readyState === 'loading') {
+        window.addEventListener('DOMContentLoaded', initApp, { once: true });
+      } else {
+        initApp();
+      }
+    })();
+  </script>
+</body>
+</html>
